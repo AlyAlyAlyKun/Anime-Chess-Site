@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Anime Chess 0.5</title>
+<meta name="theme-color" content="#05070d"><meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Xadrez de anime em tema escuro preto e azul-marinho com detalhes dourados. O jogador escolhe entre mais de quarenta personagens de animes, cada um com habilidades do Rei, animações de ataque, seis dificuldades de bot, aba de missões com evolução de Pucci, música calma e histórico de jogadas arrastável.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#05070d;--ink:#fff;--gold:#ffb300;--mag:#4da3ff;--sq:min(11.2vw,calc((100dvh - 330px)/8),64px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 25% 0,#16306e,transparent 55%),radial-gradient(ellipse at 85% 100%,#0a2a66,transparent 50%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(115deg,transparent 0 46px,#4da3ff14 46px 48px,transparent 48px 120px);animation:fl 3s steps(2) infinite;pointer-events:none}
+@keyframes fl{50%{opacity:.35}}
+.fr{position:fixed;inset:6px;border:2px solid #ffb30099;border-radius:10px;pointer-events:none;box-shadow:inset 0 0 18px #ffb30033;z-index:3}
+.fr::before,.fr::after{content:"❦";position:absolute;color:var(--gold);font-size:22px}
+.fr::before{top:-4px;left:6px}.fr::after{bottom:-4px;right:6px}
+[hidden]{display:none!important}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:18px 16px;overflow-y:auto;gap:10px}
+.logo{font:900 italic 54px/0.95 Impact,system-ui;text-align:center;transform:skew(-8deg);-webkit-text-stroke:2px #05070d;margin-top:6px}
+.logo span{display:block;background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #4da3ffaa)}
+.logo .a{background-image:linear-gradient(#fff,#4da3ff)}.logo .b{background-image:linear-gradient(#fff4a8,#ff9d00);font-size:60px}
+.sub{margin:0;font-weight:700;color:#ffd54a;text-align:center}
+.gb{border:0;color:#ffe27a;font:900 15px inherit;font-family:inherit;padding:12px 24px;background:linear-gradient(#1b3a78,#0a1430);clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px #102a5c;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gb:disabled{opacity:.5}.gb small{font-weight:700;color:#fff;font-size:10px;letter-spacing:1px}
+.gb.on{background:linear-gradient(#2f6bd6,#16306e)}
+.gb.sm{padding:8px 12px;font-size:12px}
+.row{display:flex;flex-direction:column;gap:6px;flex-wrap:nowrap;justify-content:center;width:100%;max-width:460px}.row>.gb{width:100%}
+#go{position:sticky;bottom:10px;z-index:2;flex:none}
+#cards{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center}
+.cat{width:100%;max-width:460px;margin:18px 0 0;font:900 italic 22px Impact,system-ui;letter-spacing:1px;color:#ffd54a;text-shadow:0 0 10px var(--mag);border-bottom:2px solid #ffb30066;padding-bottom:3px}
+.card{display:flex;gap:12px;align-items:center;text-align:left;width:100%;max-width:460px;box-sizing:border-box;color:#fff;background:linear-gradient(120deg,color-mix(in srgb,var(--g) 55%,#0a1020),#0a1020 75%);border:3px solid #ffb30055;border-radius:14px;padding:10px 12px;cursor:pointer}
+.card.on{border-color:var(--gold);box-shadow:0 0 18px #ffb300aa}
+.card .ic{font-size:44px}.card em{display:block;font-style:normal;font-size:12px;opacity:.92;margin-top:3px}
+.ms{font-size:12.5px;margin-top:4px}.ms.ok{color:#9be37a}
+#game{gap:8px;padding-top:44px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;width:min(100%,calc(var(--sq)*8 + 8px))}
+.top .gb{padding:8px 14px}.top .row{flex-direction:row;width:auto;max-width:none}.top .row>.gb{width:auto}
+#boardw{position:relative;border:3px solid var(--gold);box-shadow:0 0 24px #2f6bd699;flex:none}
+#board{display:grid;grid-template-columns:repeat(8,var(--sq))}
+.sq{width:var(--sq);height:var(--sq);display:flex;align-items:center;justify-content:center;position:relative;font-size:calc(var(--sq)*.78);cursor:pointer}
+.sq.dk{background:#0c1426}.sq.lt{background:#24385f}
+.sq i{font-style:normal;line-height:1}
+.kb{position:absolute;right:1px;bottom:0;font-size:calc(var(--sq)*.34);line-height:1;font-style:normal}
+.pw{color:#ffe9a8;-webkit-text-stroke:1px #6b4200;text-shadow:0 2px 3px #000a}
+.pb{color:#0a1020;-webkit-text-stroke:1px #6fa8ff;text-shadow:0 0 5px var(--mag),0 0 2px var(--mag)}
+.sl{box-shadow:inset 0 0 0 3px #ffd54a}.lm{filter:brightness(1.4)}
+.dt::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#ffd54acc}
+.dt.cp::after{width:88%;height:88%;background:none;border:3px solid #ffd54a}
+.tg{box-shadow:inset 0 0 0 3px var(--mag),inset 0 0 14px var(--mag)}
+.sh{box-shadow:inset 0 0 0 3px #7df9ff,inset 0 0 12px #7df9ff}
+.cn{box-shadow:inset 0 0 0 3px #ff7a00,inset 0 0 12px #ff7a00}
+.fz{background-image:linear-gradient(#7df9ff66,#7df9ff66)}.safe{filter:drop-shadow(0 0 5px #7df9ff)}
+  .tj i{color:#ff9800!important;text-shadow:0 0 7px #ff9800}.ks i{color:#dc143c!important;text-shadow:0 0 7px #dc143c}
+.card.lock{opacity:.55;filter:grayscale(.6)}
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fxe{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:calc(var(--sq)*.9);pointer-events:none}
+.rwfx{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle,transparent 20%,#fff5 45%,transparent 70%);animation:rwflash .9s ease-out forwards}
+.rwfx::before{content:"";position:absolute;inset:12%;border:5px solid var(--fxc,#fff);border-radius:50%;box-shadow:0 0 25px var(--fxc,#fff),inset 0 0 25px var(--fxc,#fff);animation:rwpulse .9s ease-out forwards}
+@keyframes rwflash{0%{opacity:0;transform:scale(.25) rotate(0)}25%{opacity:1}100%{opacity:0;transform:scale(1.5) rotate(35deg)}}
+@keyframes rwpulse{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.8);opacity:0}}
+#bn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:900 italic 9vw Impact,system-ui;text-align:center;text-transform:uppercase;color:#fff;-webkit-text-stroke:2px #05070d;text-shadow:0 0 18px var(--mag),0 4px 0 #16306e;opacity:0;transform:skew(-8deg)}
+#bn.go{animation:bn 1.1s ease-out}
+@keyframes bn{0%{opacity:0;transform:skew(-8deg) scale(2.2)}18%{opacity:1;transform:skew(-8deg) scale(1)}80%{opacity:1}100%{opacity:0}}
+#st{min-height:30px;font-size:13px;text-align:center;max-width:420px;color:#ffe9a8}
+#abs{display:flex;flex-direction:column;gap:8px;width:100%;align-items:center;padding-bottom:12px}
+.gb.ab{width:100%;max-width:460px;flex-direction:row;justify-content:space-between;padding:13px 26px;font-size:16px}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);box-sizing:border-box}
+.dots i.f{background:var(--gold);box-shadow:0 0 7px var(--gold)}
+.pn{color:#9e9e9e;text-shadow:0 0 4px #000;-webkit-text-stroke:0}
+.tp::before{content:"✴";position:absolute;font-size:calc(var(--sq)*.5);opacity:.8;color:#8ab4ff}
+#hist{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:min(62vh,440px);z-index:4;background:#070b16f5;border-bottom:3px solid var(--gold);display:flex;flex-direction:column;box-shadow:0 6px 24px #000a}
+#hl{flex:1;overflow:auto;padding:10px 16px;font-size:14px}
+#hl div{padding:5px 0;border-bottom:1px solid #ffffff18}
+#hh{height:34px;display:flex;align-items:center;justify-content:center;gap:10px;font:800 12px system-ui;color:#ffd54a;touch-action:none;cursor:grab;background:linear-gradient(#0a1430,#070b16)}
+#hh::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--gold)}
+#end{position:fixed;inset:0;background:#05070de8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:6;text-align:center;padding:20px}
+#ep{white-space:pre-line;max-width:420px}
+#end h2{font:900 italic 40px Impact,system-ui;margin:0;color:#ffd54a;text-shadow:0 0 14px var(--mag)}
+</style>
+</head>
+<body>
+<div class="fr"></div>
+<div id="menu" class="scr">
+  <div class="logo"><span class="a">ANIME</span><span class="b">CHESS</span></div>
+  <p class="sub">Update 0.5 · Alucard e Reinhard são personagens de missão (missões ou código)<br><small>Usar habilidade não gasta o turno: use uma e jogue em seguida.</small></p>
+  <div class="row"><button class="gb sm mus" data-l=" Música"></button><button class="gb sm sfx" data-l=" Sons"></button></div>
+  <div class="row" id="df"></div>
+  <div class="row"><button class="gb sm tb" data-t="0">⚔️ Personagens</button><button class="gb sm tb" data-t="1">📜 Missões</button><button class="gb sm tb" data-t="2">🔐 Código</button></div>
+  <div id="cards"></div>
+  <button class="gb" id="go">👑 Jogar</button>
+</div>
+<div id="game" class="scr" hidden>
+  <div class="top"><button class="gb" id="mn">☰ Menu</button><div style="text-align:center"><b id="opp"></b><br><small id="turn"></small></div><div class="row" style="width:auto;flex-wrap:nowrap;gap:4px"><button class="gb sm mus"></button><button class="gb sm sfx"></button></div></div>
+  <div id="boardw"><div id="board"></div><div id="fx"></div><div id="bn"></div></div>
+  <div id="st"></div>
+  <div id="abs"></div>
+  <div id="hist"><div id="hl"></div><div id="hh">JOGADAS</div></div>
+  <div id="end" hidden><h2 id="et"></h2><p id="ep"></p><button class="gb" id="again">👑 Jogar de novo</button><button class="gb" id="mn2">☰ Menu</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const V={P:100,N:320,B:330,R:500,Q:900,K:20000,PD:1200,W:0,SD:0},GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟',PD:'✝',W:'▩',BB:'👶',SD:'🫧'};
+const RD=[[1,0],[-1,0],[0,1],[0,-1]],BD=[[1,1],[1,-1],[-1,1],[-1,-1]],ND=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const PR={
+ rw:{tg:[],d:'Habilidade especial.'},
+ adj:{tg:['adj'],d:'Elimina uma peça inimiga ao lado de uma sua.'},
+ r2:{tg:['r2'],d:'Elimina uma peça inimiga a até 2 casas de uma sua.'},
+ blast:{tg:['any'],d:'Aniquila todas as peças (menos reis) numa área 3×3.'},
+ burn:{tg:['any'],d:'Elimina as peças inimigas (menos rei) numa área 3×3.'},
+ col:{tg:['any'],d:'Elimina as peças inimigas (menos rei) numa coluna.'},
+ row:{tg:['any'],d:'Elimina as peças inimigas (menos rei) numa linha.'},
+ diag:{tg:['any'],d:'Elimina as peças inimigas (menos rei) nas diagonais de uma casa.'},
+ freeze:{tg:['enemy'],d:'Congela uma peça inimiga por 2 turnos dela.'},
+ freeze3:{tg:['any'],d:'Congela as peças inimigas numa área 3×3 no próximo turno delas.'},
+ shield:{tg:['own'],d:'Protege uma peça sua contra capturas por 1 turno inimigo.'},
+ counter:{tg:['onk'],d:'Quem capturar essa peça no próximo turno inimigo também cai.'},
+ promo:{tg:['osm'],d:'Eleva uma peça sua (menos rei e dama) a Dama.'},
+ tele:{tg:['onk','emp'],d:'Teleporta uma peça sua (menos rei) para uma casa vazia.'},
+ dash:{tg:['onk','emp2'],d:'Move uma peça sua (menos rei) até 2 casas, para uma casa vazia.'},
+ swap:{tg:['nk','nk'],d:'Troca de lugar duas peças quaisquer (menos reis).'},
+ conv:{tg:['enemy'],d:'Hipnotiza uma peça inimiga (menos rei): ela passa a ser sua.'},
+ clone:{tg:['osm','emp1'],d:'Cria uma cópia de uma peça sua (menos rei e dama) numa casa vazia ao lado.'},
+ undo:{tg:[],d:'Desfaz a última jogada do bot.'},
+ reset:{tg:[],d:'Reinicia o universo: o tabuleiro volta à posição inicial.'},
+ bet:{tg:['enemy'],d:'50%: elimina a peça inimiga. 50%: você perde uma peça sua.'},
+ dice:{tg:['enemy'],d:'Dado: 4-6 elimina a peça, 2-3 nada, 1 você perde uma peça.'},
+ ecard:{tg:['onk','enemy'],d:'Duelo: Imperador (dama/torre) vence Cidadão (cavalo/bispo), que vence Escravo (peão), que vence Imperador. Mesma classe: as duas caem.'},
+ push:{tg:['own'],d:'Onda de choque: empurra as peças inimigas ao redor de uma peça sua (caem se saírem do tabuleiro).'},
+ hook:{tg:['enemy'],d:'Puxa uma peça inimiga (menos rei) para uma casa vazia ao lado de quem usa a habilidade.'},
+ spin:{tg:['ctr'],d:'Gira 90° todas as peças ao redor de uma casa central.'},
+ rain:{tg:[],d:'Elimina 2 peças inimigas aleatórias (menos rei).'},
+ revive:{tg:['home'],d:'Revive a última peça sua capturada numa casa vazia da sua metade do tabuleiro.'},
+ awall:{tg:['any','any'],d:'Ergue uma barreira de 5 casas (vertical, horizontal ou diagonal, você escolhe) por 2 rodadas. Peças inimigas no caminho são capturadas (exceto o Rei).'},
+ wall:{tg:['emp'],d:'Ergue um muro de até 3 casas que bloqueia todas as peças por 2 rodadas.'},
+ trap:{tg:['emp'],d:'Esconde uma armadilha: a primeira peça inimiga que pisar nela é destruída.'},
+ chain:{tg:['r2'],d:'Raio em cadeia: elimina uma peça inimiga a até 2 casas de uma sua e salta para a mais próxima dela.'},
+ kswap:{tg:['onk'],d:'Troca de lugar o seu Rei com uma peça sua.'},
+ curse:{tg:['enemy'],d:'Rebaixa uma peça inimiga (menos rei) a peão.'},
+ haste:{tg:[],d:'Depois da habilidade, você joga duas vezes seguidas.'},
+ stop:{tg:[],d:'Para o tempo: todas as peças inimigas congelam e o bot perde o próximo turno.'}};
+const A=(k,n,e,c,by)=>({k,n,e,c,by,...PR[k]});
+const C=(n,s,i,ab,x)=>({n,s,i,ab,...x});
+const X=(id,n,e,col,tg,d,o)=>({...A('rw',n,e,col),id,tg,d,...o});
+const CH=[
+ C('Albedo','Overlord','😈',[A('awall','Muralha de Asas','🪽','#b39ddb'),A('blast','Ginnungagap','💥','#ff80ab')]),
+ C('Ainz','Overlord','💀',[A('tele','Gate','🌀','#7e57c2'),A('stop','Time Stop','⏳','#fff59d')]),
+ C('Akagi','Akagi','🎴',[A('bet','Aposta','🎲','#ff4081'),A('trap','Blefe','🃏','#80deea')]),
+ C('Trafalgar Law','One Piece','🌀',[A('spin','Room','🔵','#26c6da'),A('swap','Shambles','🔁','#b2ebf2')]),
+ C('Nami','One Piece','🍊',[A('chain','Thunderbolt Tempo','⚡','#ffee58'),A('push','Gust Sword','🌬️','#4fc3f7')]),
+ C('Escanor','Nanatsu no Taizai','☀️',[A('col','Cruel Sun','☀️','#ff9800'),A('promo','The One','👑','#ffd54f')]),
+ C('Meliodas','Nanatsu no Taizai','🗡️',[A('counter','Full Counter','🛡️','#ff7a00'),A('haste','Assault Mode','😈','#8e24aa')]),
+ C('Shinra','Fire Force','🔥',[A('dash','Passos do Diabo','👟','#ff5722'),A('push','Chute Explosivo','🦶','#ff7043')]),
+ C('Aizen','Bleach','🦋',[A('conv','Kyōka Suigetsu','🦋','#9575cd'),A('freeze3','Kurohitsugi','⬛','#455a64')]),
+ C('Ywach','Bleach','👁️',[A('undo','The Almighty','👁️','#eceff1'),A('clone','Auswählen','✨','#cfd8dc')]),
+ C('Ichigo (Máscara)','Bleach','👹',[A('row','Getsuga Tenshō','🌙','#e53935'),A('promo','Máscara de Hollow','👹','#fafafa')]),
+ C('Kaiji','Kaiji','🎲',[A('ecard','E-Card','🃏','#66bb6a'),A('dice','Chinchirorin','🎲','#a5d6a7')]),
+ C('Inuyasha','InuYasha','🐕',[A('diag','Kaze no Kizu','🌪️','#ffd54a'),A('counter','Bakuryūha','🌀','#e91e63')]),
+ C('Madara','Naruto','👺',[A('shield','Susanoo','🟣','#7e57c2'),A('rain','Tengai Shinsei','☄️','#ff8a65')]),
+ C('Kakashi','Naruto','📖',[A('adj','Raikiri','⚡','#40c4ff'),A('kswap','Kamui','🌀','#9575cd')]),
+ C('Rock Lee','Naruto','🥋',[A('adj','Lótus Primária','🪷','#66bb6a'),A('haste','Oito Portões','🚪','#ef5350')]),
+ C('Kars','JoJo','🦎',[A('r2','Lâmina de Luz','🗡️','#ffee58'),A('promo','Forma Suprema','🦎','#8e24aa')]),
+ C('Pucci','JoJo','⛪',[A('freeze','Disco de Memória','💿','#eceff1'),A('adj','Ácido Corrosivo','🧪','#76ff03')],{
+  u1:[A('hook','Gravidade: Atração','🌙','#7e57c2'),A('push','Gravidade: Repulsão','🌑','#5e35b1')],
+  u2:[A('reset','Reset Universal','♾️','#ffffff'),A('haste','Aceleração do Tempo','⏩','#ffeb3b')]}),
+ C('Aqua','Konosuba','💧',[A('revive','Ressurreição','💧','#4fc3f7'),A('shield','Bênção da Deusa','✨','#f48fb1')]),
+ C('Megumin','Konosuba','🧙',[A('blast','EXPLOSION!','💥','#ff5252'),A('trap','Mina de Explosão','💣','#ff8a65')]),
+ C('Broly','Dragon Ball','🟢',[A('rain','Gigantic Meteor','☄️','#76ff03'),A('col','Eraser Cannon','🟢','#b2ff59')]),
+ C('Vegeta Ultra Ego','Dragon Ball','🟣',[A('chain','Big Bang Attack','🟣','#ba68c8'),A('adj','Hakai','🌑','#7b1fa2')]),
+ C('Goku SSJ2','Dragon Ball','🟡',[A('row','Kamehameha','🔵','#40c4ff'),A('tele','Teletransporte','💨','#fff176')]),
+ C('Gogeta','Dragon Ball','🌌',[A('blast','Big Bang Kamehameha','🌌','#ffd54f'),A('clone','Fusão','🔀','#ba68c8')]),
+ C('Vegito','Dragon Ball','🔷',[A('col','Final Kamehameha','🔷','#4fc3f7'),A('adj','Espada do Espírito','🗡️','#ffd54f')]),
+ C('Finral','Black Clover','🌀',[A('tele','Portal Espacial','🌀','#7e57c2'),A('hook','Portal de Captura','🌌','#b39ddb')]),
+ C('Asta','Black Clover','⚔️',[A('adj','Espada Anti-Magia','⚔️','#90a4ae'),A('counter','Nunca Desisto','💪','#ffb300')]),
+ C('Yami','Black Clover','🌑',[A('diag','Corte Sombrio','🌑','#8e24aa'),A('shield','Armadura de Trevas','🛡️','#607d8b')]),
+ C('Tomoe','Tsukimichi','🦊',[A('burn','Chamas Azuis','🔵','#42a5f5'),A('freeze','Jaula Gélida','❄️','#80deea')]),
+ C('Rengoku','Demon Slayer','🔥',[A('shield','Coração em Chamas','❤️','#ffab00'),A('push','Tigre de Fogo','🐯','#ff7043')]),
+ C('Gyomei','Demon Slayer','🪨',[A('hook','Corrente de Pedra','⛓️','#90a4ae'),A('counter','Contragolpe de Pedra','🪨','#8d6e63')]),
+ C('Yoriichi','Demon Slayer','☀️',[A('chain','Dança do Deus do Fogo','🔥','#ff6d00'),A('haste','Mundo Transparente','👁️','#e0f7fa')]),
+ C('Senku','Dr. Stone','🧪',[A('freeze','Petrificação','🗿','#b0bec5'),A('revive','Líquido da Ressurreição','🧪','#69f0ae')]),
+ C('Sukuna','Jujutsu Kaisen','👹',[A('adj','Clivar','🩸','#d50000'),A('blast','Santuário Malevolente','⛩️','#b71c1c')]),
+ C('Richter Belmont','Castlevania (Game)','🧛',[A('row','Vampire Killer','🪢','#ff8f00'),A('burn','Água Benta','💧','#4fc3f7')]),
+ C('Todoroki','Boku no Hero','❄️',[A('freeze3','Gelo','🧊','#80deea'),A('burn','Chama','🔥','#ff7043')]),
+ C('Deku','Boku no Hero','💚',[A('push','Detroit Smash','👊','#66bb6a'),A('dash','Full Cowl','💚','#00e676')]),
+ C('Hinata Sakaguchi','Tensei Shitara','✝️',[A('adj','Espada de Luz','✝️','#fff59d'),A('wall','Barreira Sagrada','🔆','#fff9c4')]),
+ C('Naofumi','Tate no Yuusha','🛡️',[A('wall','Muro de Escudos','🛡️','#4caf50'),A('counter','Contra-Ataque','🔄','#ef5350')]),
+ C('Tohru','Kobayashi-san','🐲',[A('col','Sopro de Dragão','🐲','#ff7043'),A('promo','Forma de Dragão','🐉','#ffa726')]),
+ C('Kite','Hunter x Hunter','🎰',[A('bet','Crazy Slots','🎰','#ffd54f'),A('r2','Lâmina de Nen','💠','#4dd0e1')]),
+ C('Frieren','Sousou no Frieren','🧝',[A('r2','Zoltraak','✨','#80deea'),A('curse','Supressão de Mana','🔮','#b39ddb')]),
+ C('Isagi vs Kaiser','Blue Lock','⚽',[A('freeze','Meta-Visão','👁️','#4fc3f7'),A('col','Chute Direto','⚽','#ffffff'),A('row','Kaiser Impact','⚡','#ffd54f','Q'),A('hook','Domínio do Kaiser','🦅','#7e57c2','Q')],{q:'🦅'}),
+ C('Alucard','Hellsing','🧛',[
+  X('bloodshot','Manipulação de Sangue','🩸','#c62828',['any','any'],'Tiro de sangue em linha reta (2º toque define a direção): marca a 1ª peça inimiga atingida com 🩸 por 3 turnos; depois ela explode e elimina as peças inimigas ao redor (3×3). Recarga: 7 turnos.',{cd:7}),
+  X('regen','Regeneração','💉','#e53935',['any'],'Escolha uma fileira: as casas vazias dela recebem peças aliadas recuperadas das que você perdeu (os tipos podem se repetir). Recarga: 10 turnos.',{cd:10}),
+  X('shadow','Sombra dos Mortos','🌑','#7b1fa2',['any'],'Escolha uma fileira: você controla uma peça inimiga aleatória dela por 10 turnos, invulnerável (inclui a Dama; nunca o Rei). Depois ela é capturada. Uso único.',{uses:1}),
+  X('restr0','Restrição 0','⛓️','#b71c1c',[],'Libera os novos ataques: Level Zero, Berserkville e Ressurreição. Recarga: 15 turnos. Uso único (permanente).',{cd:15,uses:1}),
+  X('levelzero','Level Zero','0️⃣','#880e4f',[],'Preenche todas as casas vazias com peões aliados que morrem após 3 turnos. Recarga: 20 turnos. 2 usos por partida. (Exige Restrição 0)',{cd:20,req:'r0',uses:2}),
+  X('hound','Berserkville','🐕','#d50000',[],'Um cão de sangue cruza o tabuleiro e captura 5 peças inimigas aleatórias (nunca Rei nem Dama). Uso único. (Exige Restrição 0)',{req:'r0',uses:1}),
+  X('resurrect','Ressurreição','⚰️','#ad1457',['home'],'Escolha uma casa vazia da sua metade: revive para o seu time uma peça inimiga que você capturou. Recarga: 5 turnos. 3 usos por partida. (Exige Restrição 0)',{cd:5,req:'r0',uses:3})
+ ],{m:1,q:'🧛'}),
+ C('Reinhard','Re:Zero','🗡️',[
+  X('dragonsword','Espada do Dragão','🗡️','#ffca28',['any'],'Captura as peças inimigas numa área 3×3 e as transforma em peças aliadas, que surgem na sua metade do tabuleiro. Recarga: 10 turnos.',{cd:10}),
+  X('phoenix','Benção Divina da Fênix','🔥','#ff7043',[],'Transforma uma peça inimiga aleatória em aliada: ela ataca sozinha e fica invulnerável por 5 turnos; depois é capturada. Recarga: 10 turnos.',{cd:10}),
+  X('usham','U Shamac','🧊','#4dd0e1',['enemy'],'Sela uma peça inimiga para sempre (conta como capturada): ela não se move, não ataca e não pode ser atacada, só ocupa espaço. Recarga: 10 turnos. 3 usos por partida.',{cd:10,uses:3}),
+  X('fullpower','Espada do Dragão: Full Power','⚡','#fff176',[],'Libera os ataques especiais. Recarga: 10 turnos. Uso único (permanente).',{cd:10,uses:1}),
+  X('master','Mestre Espadachim','✝️','#ffffff',['any'],'Só a partir do turno de jogo 20. Corta uma cruz inteira (linha e coluna da casa escolhida) e elimina todas as peças inimigas nela, inclusive Dama e Rei. Uso único. (Exige Full Power)',{req:'fp',uses:1}),
+  X('final','Espada do Dragão: Final','🌟','#ffd54f',[],'Só a partir do turno de jogo 30. Elimina todas as peças inimigas, inclusive a Dama (o Rei não). Uso único. (Exige Full Power)',{req:'fp',uses:1}),
+  X('blessing','Benção','🙏','#e1bee7',[],'Só a partir do turno de jogo 40. Reseta o jogo a seu favor: as peças inimigas passam para o seu lado e o inimigo fica só com o Rei e um peão. Uso único. (Exige Full Power)',{req:'fp',uses:1}),
+  X('standing','Em Pé','🧍','#b0bec5',[],'Só a partir do turno de jogo 41. O Rei inimigo não pode mais se mover até ser capturado. Uso único. (Exige Full Power)',{req:'fp',uses:1})
+ ],{m:1,q:'🗡️'})];
+
+/* Rework completo das habilidades solicitadas */
+const RW={
+'Inuyasha':[
+ ['windscar','Cicatriz do Vento','🌪️','#ffd54a',['any'],'Linha/coluna de até 6 casas: captura inimigos.'],
+ ['bakuryuha','Bakuryuha','🌀','#e91e63',['any'],'Protege uma área 3×3 contra habilidades por 1 turno.']],
+'Madara':[
+ ['meteor','Meteoro Celestial','☄️','#ff8a65',['any'],'Captura inimigos em uma área 3×3.'],
+ ['susanoo','Susanoo Perfeito','🟣','#7e57c2',['any'],'Protege área 5×5 por 2 turnos; invasores são repelidos e capturados depois.']],
+'Kars':[
+ ['lightblades','Lâminas de Luz','🗡️','#ffee58',['any'],'Diagonal de até 7 casas: captura inimigos.'],
+ ['ultimate','Forma de Vida Suprema','🦎','#8e24aa',['onk','nking'],'Move uma peça aliada para qualquer casa; pode capturar uma peça no destino e fica protegida por 3 turnos.']],
+'Nami':[
+ ['thundercloud','Thunderbolt Tempo','⚡','#ffee58',['any'],'Cria nuvem 3×3; peça que permanecer nela por mais de 2 turnos é capturada.'],
+ ['mirage','Mirage Tempo','🌫️','#4fc3f7',['own'],'Esconde até 3 peças aliadas por 2 turnos.']],
+'Aqua':[
+ ['flood','Sacred Create Water','💧','#4fc3f7',['any'],'Inunda área 4×4 e empurra inimigos para trás.'],
+ ['purify','Purification','✨','#f48fb1',['own'],'Move a peça aliada para uma casa aleatória próxima e transforma peças especiais na mesma coluna em peões.']],
+'Megumin':[
+ ['explosion','Explosion','💥','#ff5252',['any'],'Explosão 5×5; captura todas as peças exceto Reis. Uso único.'],
+ ['charge','Carga Explosiva','🔥','#ff8a65',[],'Carrega por 1 turno; próxima Explosion alcança 7×7. Depois fica 5 turnos sem habilidades.']],
+'Broly':[
+ ['roar','Gigantic Roar','🟢','#76ff03',['onk','nking'],'Move uma peça para uma área 3×3, captura peças no local e protege a peça por 3 turnos.'],
+ ['eraser','Eraser Cannon','🟢','#b2ff59',['any'],'Linha reta de até 8 casas; captura peças na trajetória.']],
+'Vegeta Ultra Ego':[
+ ['finalflash','Final Flash','🟣','#ba68c8',['any','own'],'Escolhe coluna; teleporta uma peça aliada para ela e desloca as peças da coluna para a coluna vizinha.'],
+ ['ultraego','Ultra Ego','🌑','#7b1fa2',[],'Por 3 turnos, capturas aliadas reduzem a recarga do Final Flash.']],
+'Goku SSJ2':[
+ ['kame','Kamehameha','🔵','#40c4ff',['any'],'Raio em linha reta; depois aplica um efeito aleatório a uma peça aliada.'],
+ ['dragonfist','Dragon Fist','🐉','#fff176',['any'],'Ataque em cruz de até 2 casas; captura inimigos atingidos.']],
+'Finral':[
+ ['spatial','Troca Espacial','🌀','#7e57c2',['own','own','enemy'],'Troca duas peças aliadas e desloca uma inimiga para perto delas.'],
+ ['distort','Distorção Dimensional','🌌','#b39ddb',['enemy'],'Teleporta uma peça inimiga para casa vazia aleatória da metade adversária; não afeta Rei.']],
+'Tomoe':[
+ ['foxfire','Foxfire','🦊','#42a5f5',['any'],'Captura inimigos em 3×3; após 3 turnos, duas peças aliadas são capturadas.'],
+ ['illusion','Ilusão Suprema','✨','#b39ddb',['own','emp','emp'],'Cria até 3 cópias ilusórias em casas vazias por 2 turnos; não dão xeque.']],
+'Rengoku':[
+ ['ninth','Nona Forma: Rengoku','🔥','#ff7043',['any'],'Marca linha/coluna de até 6 casas; peças que não saírem em 1 turno são capturadas.'],
+ ['tiger','Quinta Forma: Tigre Flamejante','🐯','#ffab00',['own'],'Peça aliada incendeia área 2×2 e depois é capturada.']],
+'Asta':[
+ ['meteorite','Black Meteorite','⚔️','#90a4ae',['any'],'Transforma peças especiais em peões numa área 3×3.'],
+ ['destroyer','Demon-Destroyer','🖤','#455a64',['any'],'Área 5×5: se houver mais inimigos, captura-os; se houver mais aliados, transforma-os em Reis temporários.']],
+'Senku':[
+ ['emergency','Plano de Emergência','🧪','#69f0ae',['home'],'Recupera uma peça aliada capturada para casa vazia da própria metade.'],
+ ['science','Armadilha Científica','⚗️','#b0bec5',['any'],'Armadilha 2×2: primeira peça inimiga que entrar fica imóvel por 2 turnos.']],
+'Sukuna':[
+ ['dismantle','Dismantle','🩸','#d50000',['any'],'Linha vertical de até 8 casas; captura inimigos.'],
+ ['shrine','Malevolent Shrine','⛩️','#b71c1c',['any'],'Domínio 4×4 por 2 turnos; captura peças presentes no início de cada turno, exceto Reis.']],
+'Richter Belmont':[
+ ['vampirekiller','Vampire Killer','🪢','#ff8f00',['any'],'Linha/coluna de até 5 casas; captura o primeiro inimigo atingido.'],
+ ['holywater','Holy Water','💧','#4fc3f7',['any'],'Área 3×3 por 3 turnos; inimigos que entram viram peões e ficam presos por 2 turnos.']],
+'Kakashi':[
+ ['raikiri','Raikiri','⚡','#40c4ff',['any'],'Linha reta até 6 casas; captura primeiro inimigo e eletrifica a casa por 2 turnos.'],
+ ['kamui','Kamui','🌀','#9575cd',['enemy'],'Remove temporariamente uma peça inimiga por 2 turnos; não afeta Rei.']],
+'Todoroki':[
+ ['icewall','Ice Wall','🧊','#80deea',['any'],'Parede de gelo com 5 casas bloqueia movimentos e ataques por 2 turnos.'],
+ ['flashfire','Flashfire Fist','🔥','#ff7043',['any'],'Área 3×3 empurra inimigos uma casa para trás; sem espaço, saem do tabuleiro.']],
+'Yoriichi':[
+ ['peace','Paz','☀️','#fff59d',['any'],'Escolha uma casa: as peças inimigas numa área 3×3 ficam imobilizadas por 2 turnos.'],
+ ['thirteen','13ª Forma','🌅','#ff6d00',['any'],'Sem alvo. Sorteia o bloco 2×2 do lado inimigo com mais peças (Rei não conta): elas ficam imobilizadas e vulneráveis por 2 turnos. 70% de chance de uma delas se transformar: TANJIRO (laranja) — seu Rei fica invulnerável e captura qualquer peça por 3 turnos, e o bot perde 3 turnos; ou KOKUSHIBO (carmim) — o Rei inimigo vira fusão de Bispo+Dama+Torre+Cavalo por 2 jogadas, só ele se move, e se não capturar nada nesse tempo ele morre (xeque-mate).']],
+'Hinata Sakaguchi':[
+ ['rainbow','Dead End Rainbow','🌈','#fff59d',['any'],'Remove temporariamente inimigos em 3×3; eles retornam após 2 turnos se não forem capturados no intervalo.'],
+ ['disintegration','Disintegration','✝️','#fff9c4',['enemy'],'Captura uma peça inimiga em qualquer casa; não afeta Rei. Uso único.']],
+'Naofumi':[
+ ['absolute','Defesa Absoluta','🛡️','#4caf50',[],'Protege todas as peças aliadas contra habilidades por 2 turnos.'],
+ ['counterattack','Contra-Ataque','🔄','#ef5350',['any'],'Devolve ataque recebido numa área 2×2 ao redor do ponto de origem.']],
+'Tohru':[
+ ['breath','Dragon Breath','🐲','#ff7043',['any'],'Linha/coluna inteira captura inimigos; aliadas são deslocadas para perto do lado inimigo e ficam vulneráveis.'],
+ ['tail','Dragon Tail','🐉','#ffa726',['any'],'Desloca peças da área 3×3 para a direita; sem espaço, são capturadas.']],
+'Deku':[
+ ['detroit','Detroit Smash','👊','#66bb6a',['any'],'Área 3×2 captura inimigos e exclui uma peça aliada aleatória.'],
+ ['blackwhip','Blackwhip','🖤','#00e676',['enemy','enemy'],'Desloca até 2 inimigos para casas vazias adjacentes ao Rei; não afeta Rei.']],
+'Rock Lee':[
+ ['hiddenlotus','Hidden Lotus','🪷','#66bb6a',['enemy'],'Captura uma peça inimiga em qualquer lugar; não afeta Rei.'],
+ ['gates','Eight Gates','🚪','#ef5350',[],'Por 2 turnos, peças aliadas podem fazer uma movimentação adicional.']],
+'Ichigo (Máscara)':[
+ ['bankai','Bankai','⚔️','#e53935',['any'],'Uso único por partida: marca 1 peça aliada (nunca a Dama) com ⚔️. O poder só ativa se essa peça for capturada: ela volta após 1 turno e elimina uma peça inimiga ao redor (3×3, exceto Dama e Rei).'],
+ ['hollowrush','Hollow Rush','👹','#fafafa',['any'],'Só funciona enquanto a peça Bankai estiver em campo: um peão corre o tabuleiro e elimina uma peça aleatória, aliada ou inimiga (nunca Rei nem Dama).']],
+'Gogeta':[
+ ['stardust','Stardust Breaker','🌌','#ffd54f',['any'],'Cria uma bolha imortal que percorre o contorno de um quadrado 3×3 sem voltar atrás e captura tudo, inclusive o Rei; some após uma volta ou se uma aliada for capturada.'],
+ ['bigbang','Big Bang Kamehameha','🔷','#4fc3f7',['any'],'Remove do jogo uma classe inteira de peças, aliadas e inimigas. Uso único.']],
+'Vegito':[
+ ['spiritsword','Spirit Sword','🗡️','#ffd54f',['any'],'Diagonal até 7 casas captura inimigos e teleporta o Rei aliado ao centro. Uso único.'],
+ ['finalkame','Final Kamehameha','🔷','#4fc3f7',['any'],'Raio de 3 casas de largura atravessa linha/coluna e captura todas as peças atingidas. Uso único.']],
+'Yami':[
+ ['dimensionslash','Dimension Slash','🌑','#8e24aa',['any'],'Linha/coluna inteira captura inimigos, ignorando obstáculos e paredes.'],
+ ['lightless','Dark Cloaked Lightless Slash','🌘','#607d8b',['own'],'Move peça aliada ao canto esquerdo; inimigos que se aproximarem em 3×3 são capturados por 2 turnos.']],
+'Gyomei':[
+ ['justice','Arcos de Justiça','⛓️','#90a4ae',['any'],'Ataque em cruz até 3 casas; captura os primeiros inimigos atingidos.'],
+ ['stone','Serpentina de Pedra','🪨','#8d6e63',['any'],'Linha reta até 7 casas captura primeiro inimigo e atrai outra peça para perto do Rei aliado.']],
+'Kite':[
+ ['scythe','Crazy Slots: Foice','🎰','#ffd54f',['any'],'Área 3×3 captura inimigos; peças especiais são deslocadas para área 4×4.'],
+ ['carbine','Crazy Slots: Carabina','🔫','#4dd0e1',['any'],'Projétil em linha reta até 8 casas captura primeiro e último inimigo atingidos.']],
+'Frieren':[
+ ['zoltraak','Zoltraak','✨','#80deea',['any'],'Linha reta até 8 casas captura primeiro inimigo; se houver 3 ou mais peças inimigas na trajetória, captura todas.'],
+ ['magicdef','Defesa Mágica','🔮','#b39ddb',['any'],'Barreira 5×5 por 2 turnos protege contra ataques normais.']]
+};
+const LINE=['bloodshot','windscar','eraser','kame','breath','dimensionslash','finalkame','ninth','vampirekiller','raikiri','zoltraak','carbine','stone'];
+function installRework(){
+ for(const [name,skills] of Object.entries(RW)){const c=CH.find(x=>x.n===name);if(!c)continue;c.ab=skills.map(([id,n,e,col,tg,d])=>({...A('rw',n,e,col),id,tg:(LINE.includes(id)||id==='lightblades')?['any','any']:(id==='thirteen'||id==='bankai')?[]:id==='stardust'?['emp']:tg,d}))}
+ const pu=CH.find(x=>x.n==='Pucci');
+ if(pu){pu.ab=[A('rw','Ácido','🧪','#76ff03'),A('rw','Disco','💿','#eceff1')].map((a,i)=>({...a,id:i?'puccidisk':'pucciacid',tg:i?['enemy']:['any'],d:i?'Inverte peça inimiga para aliada por 3 turnos.':'Área 5×5: captura inimigos que estejam colados a uma peça aliada.'}));
+ pu.u1=[A('rw','360° Graus','🌀','#7e57c2'),A('rw','Califórnia','👑','#5e35b1')].map((a,i)=>({...a,id:i?'california':'pull360',tg:i?['own']:['any'],d:i?'Transforma uma peça aliada em Rei temporário por 3 turnos.':'Puxa uma peça para perto do Rei aliado.'}));
+ pu.u2=[A('rw','Facas','🔪','#eceff1'),A('rw','Devoto','⏩','#ffeb3b'),A('rw','Reset Universal','♾️','#ffffff')].map((a,i)=>({...a,id:['knives','devoto','universalreset'][i],tg:[['any'],['any'],[]][i],d:['Só com 20 turnos de jogo. Chuva de facas em cadeia (área 3×3), sem atingir Rei inimigo. Uso único.','Só com 35 turnos de jogo. Gira/desloca peças aleatoriamente. Uso único.','Só com 40 turnos de jogo. Reinicia toda a partida. Uso único.'][i]}));
+ }
+}
+installRework();
+
+const SER=['Overlord','Akagi','One Piece','Nanatsu no Taizai','Fire Force','Bleach','Kaiji','InuYasha','Naruto','JoJo','Konosuba','Dragon Ball','Black Clover','Tsukimichi','Demon Slayer','Dr. Stone','Jujutsu Kaisen','Castlevania (Game)','Boku no Hero','Tensei Shitara','Tate no Yuusha','Kobayashi-san','Hunter x Hunter','Sousou no Frieren','Blue Lock','Hellsing','Re:Zero'];
+const DF=['Iniciante','Novato','Intermediário','Profissional','Mestre','Bobby (Quase impossível)'],CD=5;
+let G,pc=0,tab=0,diff=1,AB=[],turn,sel,mode,over,last,busy;
+const opp=s=>s=='w'?'b':'w';
+let PS={w1:0,r1:0,d1:0,w2:0,r2:0,b:0,bone:0,lose:0,p2:0,d2:0,mihp:0,mihb:0,mihr:0,mihq:0,mihk:0,mih360:0,mihwin:0,mihbishop:0,mihdisk:0,mihfinal:0,mihlast:0,cmoonKills:0,cmoonB:0,cmoonR:0,cmoonN:0,greenBaby:0};
+try{Object.assign(PS,JSON.parse(localStorage.getItem('acp')||'{}'));const d=localStorage.getItem('acd');if(d!=null)diff=Math.max(0,Math.min(5,+d))}catch(e){}
+const save=()=>{try{localStorage.setItem('acp',JSON.stringify(PS));localStorage.setItem('acd',diff)}catch(e){}};
+const ABL=c=>c.u1?[...c.ab,...(PS.d1?c.u1:[]),...(PS.d2?c.u2:[])]:c.ab;
+const form=()=>PS.d2?'Made in Heaven':PS.d1?'C-MOON':'Whitesnake';
+
+/* ---------- motor ---------- */
+function init(){const o='RNBQKBNR',b=Array(64).fill(null);for(let x=0;x<8;x++){b[x]={t:o[x],c:'b'};b[8+x]={t:'P',c:'b'};b[48+x]={t:'P',c:'w'};b[56+x]={t:o[x],c:'w'}}return{b,cd:{w:[0,0,0,0,0,0],b:[0]},gy:[],tr:null,zones:[],banish:[]}}
+const cl=s=>({b:s.b.map(p=>p&&{...p}),cd:{w:[...s.cd.w],b:[...s.cd.b]},gy:s.gy.slice(),tr:s.tr&&{...s.tr},zones:(s.zones||[]).map(z=>({...z})),banish:(s.banish||[]).map(z=>({...z})),delayed:(s.delayed||[]).map(z=>({...z}))});
+function endT(s,side){s.b.forEach((p,i)=>{if(!p)return;if(p.dying&&p.c===side&&--p.dying<=0){s.b[i]=null;return}if(p.shadow&&p.c===side&&--p.shadow<=0){s.b[i]=null;return}if(p.blood&&side==='w'&&--p.blood<=0)boom(s,i)});
+ if(side==='w')s.b.forEach((p,i)=>{if(p&&p.phoenix&&p.c==='w'){const caps=moves(s,'w').filter(m=>m[0]===i&&s.b[m[1]]&&s.b[m[1]].c==='b'&&s.b[m[1]].t!=='K'&&!s.b[m[1]].sealed).sort((a,c)=>(V[s.b[c[1]].t]||0)-(V[s.b[a[1]].t]||0));if(caps.length)doMove(s,caps[0]);const q=s.b.indexOf(p);if(q>=0&&--p.phoenix<=0)s.b[q]=null}});
+ s.b.forEach((p,i)=>{if(!p)return;if(p.t=='W'){if(--p.sh<=0)s.b[i]=null}else if(p.c==side){['sh','fz','cn','safe','hidden','haste','tempKing','illusion','vul','free'].forEach(k=>{if(p[k]>0)p[k]--});if(p.illusion===0)s.b[i]=null;if(p.susanoo>0&&--p.susanoo===0)s.b[i]=null;if(p.tempKing===0&&p.oldType){p.t=p.mihVariant?'PD':p.oldType;delete p.oldType;delete p.tempKing;delete p.mihVariant}}});
+ s.delayed=(s.delayed||[]).filter(z=>{if(z.kind==='allyloss'&&z.turns>0){z.turns--;if(z.turns===0){const a=s.b.map((p,q)=>p&&p.c===z.owner&&p.t!=='K'?q:-1).filter(q=>q>=0);for(let n=0;n<2&&a.length;n++)s.b[a.splice(Math.floor(Math.random()*a.length),1)[0]]=null}}return z.turns>0});
+ s.zones=(s.zones||[]).filter(z=>{if(z.owner!==side)return true;if(z.fresh){delete z.fresh;return true}if(z.turns>0)z.turns--;return z.turns>0});
+ s.banish=(s.banish||[]).filter(z=>{if(z.turns>0)z.turns--;if(z.turns===0&&z.returnable){let d=!s.b[z.s]?z.s:-1;if(d<0){const o=[];area(z.s,q=>{if(!s.b[q])o.push(q)});if(o.length)d=o[0]}if(d>=0){s.b[d]=z.p;if(z.p.bankai){const e=[];area(d,q=>{const t=s.b[q];if(q!==d&&t&&t.c!==z.p.c&&t.t!=='K'&&t.t!=='Q'&&t.t!=='SD')e.push(q)});if(e.length)s.b[e[Math.floor(Math.random()*e.length)]]=null}}}return z.turns>0});
+ (s.zones||[]).forEach(z=>{if(z.owner===side)return;if(z.id==='ninth'){for(let n=-3;n<=3;n++){const xx=z.axis==='row'?(z.s%8)+n:z.s%8,yy=z.axis==='row'?z.s>>3:(z.s>>3)+n;if(xx<0||xx>7||yy<0||yy>7)continue;const p=s.b[yy*8+xx];if(p&&p.c!==z.owner&&p.t!=='K')s.b[yy*8+xx]=null}return}cellsZ(z).forEach(q=>{const p=s.b[q];if(!p)return;if(z.id==='thundercloud'&&z.turns<=1&&p.t!=='K')s.b[q]=null;if(z.lethal&&p.t!=='K')s.b[q]=null;if(z.convert&&p.c!==z.owner&&p.t!=='K'){p.t='P';p.fz=2}if(z.id==='peace'&&p.c!==z.owner)p.fz=1;if(z.id==='science'&&p.c!==z.owner)p.fz=2;if(z.id==='electric'&&p.c!==z.owner&&p.t!=='K')s.b[q]=null;if(z.id==='ninth'&&p.c!==z.owner&&p.t!=='K')s.b[q]=null;if(z.id==='lightless'&&p.c!==z.owner&&p.t!=='K')s.b[q]=null})});
+ s.cd[side]=s.cd[side].map(v=>Math.max(0,v-1))}
+function moves(st,side){const o=[],b=st.b;
+ for(let s=0;s<64;s++){const p=b[s];if(!p||p.c!=side||p.fz||p.sealed||p.nomove)continue;const x=s%8,y=s>>3;
+  const add=(nx,ny)=>{if(nx<0||ny<0||nx>7||ny>7)return 0;const t=b[ny*8+nx];if(t&&(t.c==side||t.sealed||((t.sh||t.safe)&&!t.vul&&!p.free)||(t.t==='BB'&&!['B','Q'].includes(p.t))))return 0;o.push([s,ny*8+nx]);return t?0:1};
+  if(p.t=='P'){const d=side=='w'?-1:1,sy=side=='w'?6:1,ny=y+d;
+   if(ny>=0&&ny<8){if(!b[ny*8+x]){o.push([s,ny*8+x]);if(y==sy&&!b[(y+2*d)*8+x])o.push([s,(y+2*d)*8+x])}
+    for(const dx of[-1,1]){const nx=x+dx;if(nx>=0&&nx<8){const t=b[ny*8+nx];if(t&&t.c!=side&&!t.sealed&&(!t.sh||t.vul||p.free))o.push([s,ny*8+nx])}}}}
+  else if(p.t=='SD'){const R=p.ring;for(const d of(p.dir?[p.dir]:[1,-1])){const q=R[(p.ri+d+8)%8],t=b[q];if(!t||(t.c!=side&&!t.sealed))o.push([s,q])}}
+  else if(p.t=='N')ND.forEach(d=>add(x+d[0],y+d[1]));
+  else if(p.t=='K'){if(p.fusion){for(const d of[...RD,...BD]){let k=1;while(add(x+d[0]*k,y+d[1]*k))k++}ND.forEach(d=>add(x+d[0],y+d[1]))}else[...RD,...BD].forEach(d=>add(x+d[0],y+d[1]))}
+  else{const ds=p.t=='R'?RD:p.t=='B'?BD:[...RD,...BD];for(const d of ds){let k=1;while(add(x+d[0]*k,y+d[1]*k))k++}}}
+ if(o.some(m=>b[m[0]].fusion))return o.filter(m=>b[m[0]].fusion);return o}
+function doMove(st,m){const p=st.b[m[0]],cap=st.b[m[1]];
+ const zone=(st.zones||[]).find(z=>z.id==='susanoo'&&cap&&p&&p.c!==z.owner&&Math.abs(m[1]%8-z.s%8)<=z.r&&Math.abs((m[1]>>3)-(z.s>>3))<=z.r);
+ if(zone){const dx=Math.sign(m[1]%8-m[0]%8),dy=Math.sign((m[1]>>3)-(m[0]>>3)),nx=m[1]%8+dx,ny=(m[1]>>3)+dy,d=ny*8+nx;if(nx>=0&&nx<8&&ny>=0&&ny<8&&!st.b[d]){st.b[d]=p;st.b[m[0]]=null;p.susanoo=2;}return null}
+ st.b[m[1]]=p;st.b[m[0]]=null;if(p.t=='SD'){const k=p.ring.indexOf(m[1]);if(!p.dir)p.dir=((k-p.ri+8)%8===1)?1:-1;p.ri=k;if(++p.n>=8)st.b[m[1]]=null}if(p.t=='P'&&(m[1]>>3==0||m[1]>>3==7))p.t='Q';if(st.tr&&st.tr.o!=p.c&&Math.max(Math.abs(m[1]%8-st.tr.sq%8),Math.abs((m[1]>>3)-(st.tr.sq>>3)))<=(st.tr.area||0)){if(st.tr.freeze){p.fz=st.tr.freeze;st.tr=null}else{st.b[m[1]]=null;st.tr=null}}if(cap&&cap.cn&&cap.t!='K')st.b[m[1]]=null;if(cap&&cap.bankai&&cap.t!='K')st.banish=(st.banish||[]).concat([{p:{...cap},s:m[1],turns:2,returnable:true}]);return cap}
+function attacked(st,side){const k=st.b.findIndex(p=>p&&p.t=='K'&&p.c==side);return k>=0&&moves(st,opp(side)).some(m=>m[1]==k)}
+function mated(st,side){return attacked(st,side)&&moves(st,side).every(m=>{const c=cl(st);doMove(c,m);return attacked(c,side)})}
+const blk4=(s,n)=>{const x0=Math.min(Math.max((s%8)-1,0),8-n),y0=Math.min(Math.max((s>>3)-1,0),8-n),o=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++)o.push((y0+j)*8+x0+i);return o};
+function boom(s,i){const p=s.b[i];if(!p)return;area(i,q=>{const t=s.b[q];if(t&&t.c===p.c&&t.t!=='K'&&t.t!=='Q'&&!t.sealed)s.b[q]=null},1)}
+function cellsZ(z){if(z.blk)return blk4(z.s,z.blk);const o=[];area(z.s,q=>o.push(q),z.r>=0?z.r:1);return o}
+const area=(s,f,r=1)=>{const x=s%8,y=s>>3;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const nx=x+i,ny=y+j;if(nx>=0&&nx<8&&ny>=0&&ny<8)f(ny*8+nx)}};
+const near=(st,side,s,r)=>{let o=0;area(s,q=>{const p=st.b[q];if(q!=s&&p&&p.c==side)o=1},r);return o};
+let SES=0;
+const lk=c=>!!c.m&&!PS[c.n==='Alucard'?'alu':'rhu'];
+const GATE={knives:20,devoto:35,universalreset:40,master:20,final:30,blessing:40,standing:41};
+const QOK=['purify','meteorite','bigbang','scythe','puccidisk','pull360','california','devoto','knives','universalreset','shadow','master','final','blessing'];
+const qOKab=ab=>!!ab&&(ab.by==='Q'||QOK.includes(ab.id||ab.k));
+function ok(st,side,k,s,sel){const p=st.b[s];if(p&&p.t==='Q'&&k!=='any'&&k!=='emp'&&k!=='nking'&&typeof mode!=='undefined'&&mode&&!qOKab(AB[mode.i]))return false;
+ if(k=='any')return true;if(k=='nking')return!p||p.t!=='K';if(k=='emp')return!p;if(k=='ctr')return s%8>0&&s%8<7&&(s>>3)>0&&(s>>3)<7;if(k=='home')return!p&&(s>>3)>=4;
+ if(k=='emp1'||k=='emp2')return!p&&Math.max(Math.abs(s%8-sel[0]%8),Math.abs((s>>3)-(sel[0]>>3)))<=+k[3];
+ if(!p)return false;
+ if(k=='own')return p.c==side;if(k=='onk')return p.c==side&&p.t!='K';if(k=='osm')return p.c==side&&p.t!='K'&&p.t!='Q';
+ if(k=='nk')return p.t!='K'&&p.t!='W'&&!sel.includes(s);
+ if(p.c==side||p.t=='K'||p.sh)return false;
+ return k=='enemy'||near(st,side,s,k=='adj'?1:2)}
+const cls=t=>t=='P'?2:(t=='Q'||t=='R')?0:1;
+
+function runRW(st,side,ab,sel){
+ const b=st.b,id=ab.id,s=sel[0],x=s%8,y=s>>3,enemy=opp(side);
+ const valid=(q)=>q>=0&&q<64, protectedAt=q=>{const p=b[q];return (st.zones||[]).some(z=>['bakuryuha','susanoo'].includes(z.id)&&p&&p.c===z.owner&&Math.abs(q%8-z.s%8)<=z.r&&Math.abs((q>>3)-(z.s>>3))<=z.r)}, take=q=>{const p=b[q];if(p&&p.c===enemy&&p.t!=='K'&&!p.sh&&!p.safe&&!protectedAt(q)){b[q]=null;return true}return false};
+ const around=(q,r,fn)=>area(q,fn,r);
+ const line=(q,max,mode,fn)=>{const qx=q%8,qy=q>>3;let dirs=mode==='row'?[[1,0]]:mode==='col'?[[0,1]]:mode==='diag'?[[1,1],[1,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(const [dx,dy] of dirs){for(let n=1;n<=max;n++){const nx=qx+dx*n,ny=qy+dy*n;if(nx<0||nx>7||ny<0||ny>7)break;const z=ny*8+nx;fn(z);if(b[z]&&mode!=='beam')break}}};
+ const randomEmpty=(lo,hi)=>{const a=[];for(let q=0;q<64;q++)if(!b[q]&&(q>>3)>=lo&&(q>>3)<=hi)a.push(q);return a.length?a[Math.floor(Math.random()*a.length)]:-1};
+ const ownKing=b.findIndex(p=>p&&p.c===side&&p.t==='K');
+ const AXS=()=>sel[1]!==undefined?((sel[1]%8===x&&sel[1]!==s)?'col':'row'):(Math.abs(x-ownKing%8)>=Math.abs(y-(ownKing>>3))?'row':'col');
+ const mark=(q,field,val)=>{if(b[q])b[q][field]=val};
+ const captureArea=(q,r,allies=false)=>around(q,r,z=>{if(b[z]&&b[z].t!=='K'&&(allies||b[z].c!==side))b[z]=null});
+ switch(id){
+ case'windscar':{const kx=ownKing%8,ky=ownKing>>3;if(Math.abs(x-kx)>=Math.abs(y-ky)){for(let xx=0;xx<8;xx++)if(Math.abs(xx-x)<=3)take(y*8+xx)}else{for(let yy=0;yy<8;yy++)if(Math.abs(yy-y)<=3)take(yy*8+x)}break}
+ case'bakuryuha':case'susanoo':st.zones=st.zones||[];st.zones.push({id,owner:side,s,r:id==='susanoo'?2:1,turns:id==='susanoo'?2:1});if(id==='bakuryuha')around(s,1,q=>{if(b[q]&&b[q].c===side)b[q].sh=2});break;
+ case'meteor':case'foxfire':captureArea(s,1);if(id==='foxfire')st.delayed=(st.delayed||[]).concat([{kind:'allyloss',owner:side,turns:3}]);break;
+ case'lightblades':{const sx=Math.sign((sel[1]%8)-x),sy=Math.sign((sel[1]>>3)-y),dy=(sx*sy)>=0?1:-1;for(let n=-7;n<=7;n++){const nx=x+n,ny=y+n*dy;if(nx>=0&&nx<8&&ny>=0&&ny<8){const q=ny*8+nx;if(b[q]&&b[q].c===enemy&&b[q].t!=='K')take(q)}}break}
+ case'ultimate':{const p=b[s];if(!p||p.c!==side||p.t==='K')return 'Escolha uma peça aliada que não seja o Rei.';const dest=sel[1];if(b[dest]&&b[dest].c===side)return 'Destino ocupado por aliada.';if(b[dest])take(dest);b[dest]=p;b[s]=null;p.safe=3;break}
+ case'thundercloud':st.zones=(st.zones||[]).concat([{id,owner:side,s,r:1,turns:3}]);break;
+ case'mirage':sel.slice(0,3).forEach(q=>mark(q,'hidden',2));break;
+ case'flood':blk4(s,4).forEach(q=>{const p=b[q];if(!p||p.c!==enemy||p.t==='K')return;const nx=q%8,ny=q>>3,tx=nx,ty=ny+(side==='w'?-1:1);if(ty<0||ty>7){b[q]=null;return}const d=ty*8+tx;if(!b[d]){b[d]=p;b[q]=null}});break;
+ case'purify':{const p=b[s];if(!p||p.c!==side)return;const dests=[];around(s,1,q=>{if(!b[q])dests.push(q)});if(dests.length){const d=dests[Math.floor(Math.random()*dests.length)];b[d]=p;b[s]=null}for(let q=0;q<64;q++)if(q%8===s%8&&b[q]&&b[q].c===enemy&&['N','B','R','Q'].includes(b[q].t))b[q].t='P';break}
+ case'explosion':{if(st.usedExplosion)return 'Explosion já foi usada nesta partida.';st.usedExplosion=1;const rad=st.charged?3:2;captureArea(s,rad,true);st.charged=0;break}
+ case'charge':st.charged=1;return 'Megumin está carregando energia. Use Explosion no próximo turno.';
+ case'roar':{const p=b[s];if(!p||p.c!==side||p.t==='K')return 'Escolha uma peça aliada.';const d=sel[1];around(d,1,q=>{if(q!==d&&b[q]&&b[q].t!=='K')b[q]=null});if(b[d]&&b[d].c!==side)take(d);b[d]=p;b[s]=null;p.safe=3;break}
+ case'eraser':{const axis=AXS();for(let q=0;q<64;q++)if((axis==='row'?(q>>3)===y:q%8===x))take(q);break}
+ case'finalflash':{const dest=sel[1],p=b[dest];if(!p||p.c!==side||p.t==='K')return 'Selecione uma peça aliada.';const col=x,other=col<7?col+1:col-1;b[dest]=null;const items=[];for(let yy=0;yy<8;yy++){const q=yy*8+col,v=b[q];if(v&&v.t!=='K'){items.push([yy,v]);b[q]=null}}items.forEach(([yy,v])=>{const d=yy*8+other;if(!b[d])b[d]=v});let best=-1,bd=99;for(let yy=0;yy<8;yy++)if(!b[yy*8+col]){const dd=Math.abs(yy-(dest>>3));if(dd<bd){bd=dd;best=yy*8+col}}b[best>=0?best:dest]=p;break}
+ case'ultraego':st.ultra=3;break;
+ case'kame':{const axis=AXS();for(let q=0;q<64;q++)if((axis==='row'?(q>>3)===y:q%8===x))take(q)}{const allies=b.map((p,q)=>p&&p.c===side&&p.t!=='K'?q:-1).filter(q=>q>=0);if(allies.length){const q=allies[Math.floor(Math.random()*allies.length)],r=Math.random();if(r<.2)b[q]=null;else if(r<.5)b[q].fz=2}}break;
+ case'dragonfist':around(s,2,q=>{if((q%8===x|| (q>>3)===y)&&q!==s)take(q)});break;
+ case'spatial':{const a=b[s],d=sel[1],c=b[d];if(!a||!c||a.c!==side||c.c!==side)return 'Escolha duas peças aliadas.';b[s]=c;b[d]=a;const e=b[sel[2]];if(e&&e.c===enemy&&e.t!=='K'){const near=[];around(ownKing,2,q=>{if(!b[q])near.push(q)});if(near.length){const to=near[Math.floor(Math.random()*near.length)];b[to]=e;b[sel[2]]=null}}break}
+ case'distort':{const p=b[s];if(!p||p.c!==enemy||p.t==='K')return 'Não pode selecionar o Rei.';const d=randomEmpty(side==='w'?0:0,side==='w'?3:7);if(d>=0){b[d]=p;b[s]=null}break}
+ case'illusion':{const p=b[s];if(!p||p.c!==side||p.t==='K')return;for(const d of sel.slice(1)){if(!b[d])b[d]={t:p.t,c:side,illusion:2}}break}
+ case'ninth':st.zones=(st.zones||[]).concat([{id,owner:side,s,r:0,turns:1,axis:AXS()}]);break;
+ case'tiger':{const p=b[s];if(!p||p.c!==side||p.t==='K')return;captureArea(sel[1]??s,1);b[s]=null;break}
+ case'meteorite':around(s,1,q=>{if(b[q]&&b[q].t!=='K'&&b[q].t!=='P')b[q].t='P'});break;
+ case'destroyer':{let a=0,e=0;around(s,2,q=>{if(b[q])b[q].c===side?a++:e++});if(e>a)around(s,2,q=>{if(b[q]&&b[q].c===enemy&&b[q].t!=='K')b[q]=null});else if(a>e)around(s,2,q=>{if(b[q]&&b[q].c===side&&b[q].t!=='K'){b[q].oldType=b[q].t;b[q].t='K';b[q].tempKing=2}});break}
+ case'emergency':{const t=st.gy.pop();if(!t)return 'Nenhuma peça capturada disponível.';const d=s;if(b[d])return 'Escolha uma casa vazia.';if((side==='w'&&d>>3<4)||(side==='b'&&d>>3>3))return 'Escolha sua metade do tabuleiro.';b[d]={t,c:side};break}
+ case'science':st.tr={sq:s,o:side,area:1,freeze:2};break;
+ case'dismantle':for(let yy=0;yy<8;yy++)take(yy*8+x);break;
+ case'shrine':st.zones=(st.zones||[]).concat([{id,owner:side,s,r:1,blk:4,turns:2,lethal:true}]);break;
+ case'vampirekiller':{let found=false;const axis=AXS();for(let n=1;n<=5&&!found;n++){const q=axis==='row'?y*8+(x+n<8?x+n:x-n):((y+n<8?y+n:y-n)*8+x);if(valid(q)&&b[q]&&b[q].c===enemy&&b[q].t!=='K')found=take(q)}break}
+ case'holywater':st.zones=(st.zones||[]).concat([{id,owner:side,s,r:1,turns:3,convert:true}]);break;
+ case'raikiri':{let found=false;const axis=AXS();for(let n=1;n<=6&&!found;n++){const q=axis==='row'?y*8+(x+n<8?x+n:x-n):((y+n<8?y+n:y-n)*8+x);if(valid(q)&&b[q]&&b[q].c===enemy&&b[q].t!=='K'){found=take(q);st.zones=(st.zones||[]).concat([{id:'electric',owner:side,s:q,r:0,turns:2}])}}break}
+ case'kamui':{const p=b[s];if(!p||p.c!==enemy||p.t==='K')return;st.banish=(st.banish||[]).concat([{p:{...p},s,turns:5,returnable:true}]);b[s]=null;break}
+ case'icewall':for(let d=-2;d<=2;d++){const xx=x+d;if(xx>=0&&xx<8&&!b[y*8+xx])b[y*8+xx]={t:'W',c:'n',sh:4}}break;
+ case'flashfire':around(s,1,q=>{const p=b[q];if(!p||p.c!==enemy||p.t==='K')return;const nx=q%8,ny=q>>3,ty=ny+(side==='w'?-1:1),d=ty*8+nx;if(ty<0||ty>7)b[q]=null;else if(!b[d]){b[d]=p;b[q]=null}});break;
+ case'peace':around(s,1,q=>{if(b[q]&&b[q].c===enemy)b[q].fz=2});break;
+ case'bloodshot':{const axis=AXS(),hits=[];for(let q=0;q<64;q++)if((axis==='row'?(q>>3)===y:q%8===x)&&b[q]&&b[q].c===enemy&&!['K','Q','W'].includes(b[q].t)&&!b[q].sealed)hits.push(q);const dist=q=>Math.abs(axis==='row'?q%8-x:(q>>3)-y);hits.sort((a,c)=>dist(a)-dist(c));if(!hits.length)return '🩸 O tiro não acertou nenhuma peça.';b[hits[0]].blood=4;return '🩸 Peça marcada! Em 3 turnos ela explode e elimina as peças inimigas ao redor.'}
+ case'regen':{const pool=st.gy.filter(t=>t!=='Q'&&t!=='K'&&!(t==='P'&&(y===0||y===7)));let n=0;for(let xx=0;xx<8;xx++){const q=y*8+xx;if(!b[q]&&pool.length){b[q]={t:pool[Math.floor(Math.random()*pool.length)],c:side};n++}}return n?'💉 '+n+' peça(s) aliada(s) recuperada(s) na fileira.':'Nenhuma casa vazia na fileira escolhida.'}
+ case'shadow':{const c=[];for(let xx=0;xx<8;xx++){const q=y*8+xx,p=b[q];if(p&&p.c===enemy&&p.t!=='K'&&p.t!=='W'&&!p.sealed)c.push(q)}if(!c.length)return 'Não há peça inimiga controlável nessa fileira.';Object.assign(b[c[Math.floor(Math.random()*c.length)]],{c:side,sh:99,safe:99,shadow:11,fz:0});return '🌑 Você controla uma peça inimiga por 10 turnos. Depois ela será capturada.'}
+ case'restr0':st.r0=1;return '⛓️ Restrição 0 liberada! Novos ataques disponíveis.';
+ case'levelzero':{for(let q=0;q<64;q++)if(!b[q])b[q]={t:'P',c:side,dying:4};return '0️⃣ Level Zero! Peões aliados ocupam o tabuleiro e morrem em 3 turnos.'}
+ case'hound':{const c=[];for(let q=0;q<64;q++){const p=b[q];if(p&&p.c===enemy&&!['K','Q','W'].includes(p.t)&&!p.sealed)c.push(q)}let n=0;while(n<5&&c.length){if(take(c.splice(Math.floor(Math.random()*c.length),1)[0]))n++}return '🐕 Berserkville devorou '+n+' peça(s).'}
+ case'resurrect':{if(b[s])return 'Casa ocupada.';const pool=(st.egy||[]).filter(t=>t!=='K'&&t!=='Q');if(!pool.length)return 'Nenhuma peça inimiga capturada para reviver.';const t=pool[Math.floor(Math.random()*pool.length)];st.egy.splice(st.egy.indexOf(t),1);b[s]={t,c:side};return '⚰️ Uma peça inimiga foi revivida para o seu time.'}
+ case'dragonsword':{const rev=[];around(s,1,q=>{const p=b[q];if(p&&p.c===enemy&&!['K','Q','W'].includes(p.t)){const t=p.t;if(take(q))rev.push(t)}});let n=0;for(const t of rev){const e=randomEmpty(4,7);if(e<0)break;b[e]={t,c:side};n++}return '🗡️ '+rev.length+' peça(s) capturada(s); '+n+' agora lutam por você.'}
+ case'phoenix':{const c=[];for(let q=0;q<64;q++){const p=b[q];if(p&&p.c===enemy&&!['K','Q','W'].includes(p.t)&&!p.sealed)c.push(q)}if(!c.length)return 'Sem peça inimiga disponível.';Object.assign(b[c[Math.floor(Math.random()*c.length)]],{c:side,sh:99,safe:99,phoenix:6,fz:0});return '🔥 A Fênix tomou uma peça inimiga: ela ataca sozinha por 5 turnos.'}
+ case'usham':{const p=b[s];if(!p||p.c!==enemy||['K','Q','W'].includes(p.t))return 'Alvo inválido.';Object.assign(p,{sealed:1,sh:9999,safe:9999,fz:0});st.caps=(st.caps||0)+1;PS.capT=(PS.capT||0)+1;if(st.caps>=5)PS.cap5=1;return '🧊 Peça selada para sempre.'}
+ case'fullpower':st.fp=1;return '⚡ Full Power! Ataques especiais liberados.';
+ case'master':{for(let q=0;q<64;q++){if((q>>3)===y||q%8===x){const p=b[q];if(p&&p.c===enemy)b[q]=null}}return '✝️ Mestre Espadachim: a cruz eliminou todas as peças inimigas dela.'}
+ case'final':{for(let q=0;q<64;q++){const p=b[q];if(p&&p.c===enemy&&p.t!=='K')b[q]=null}return '🌟 Espada do Dragão: Final! Todas as peças inimigas (menos o Rei) foram eliminadas.'}
+ case'blessing':{const f=init(),nb=Array(64).fill(null);for(let q=48;q<64;q++)nb[q]={...f.b[q]};nb[4]={t:'K',c:'b'};nb[11]={t:'P',c:'b'};['R','N','B','Q','B','N','R',...Array(7).fill('P')].forEach((t,i)=>{nb[i<8?40+i:32+(i-8)]={t,c:side}});st.b=nb;st.zones=[];st.banish=[];st.delayed=[];st.tr=null;st.skip=0;st.counterZone=null;st.gy=[];st.cd.w=AB.map(a=>GATE[a.id]?0:(a.cd||CD));return '🙏 Benção! O inimigo ficou só com o Rei e um peão.'}
+ case'standing':{const k=b.findIndex(p=>p&&p.c===enemy&&p.t==='K');if(k>=0)b[k].nomove=1;return '🧍 O Rei inimigo não pode mais se mover.'}
+ case'thirteen':{const lo=side==='w'?0:4,blocks=[];let mx=-1;for(let r0=lo;r0<=lo+2;r0++)for(let c0=0;c0<=6;c0++){const cs=[r0*8+c0,r0*8+c0+1,(r0+1)*8+c0,(r0+1)*8+c0+1],n=cs.filter(q=>b[q]&&b[q].c===enemy&&b[q].t!=='K').length;if(n>mx){mx=n;blocks.length=0}if(n===mx)blocks.push(cs)}const cells=blocks[Math.floor(Math.random()*blocks.length)],hit=cells.filter(q=>b[q]&&b[q].c===enemy&&b[q].t!=='K');hit.forEach(q=>{b[q].fz=2;b[q].vul=2});
+  if(!hit.length)return '13ª Forma: a área 2×2 estava vazia.';
+  if(Math.random()>=.7)return '13ª Forma: peças inimigas imobilizadas e vulneráveis por 2 turnos.';
+  const q=hit[Math.floor(Math.random()*hit.length)];
+  if(Math.random()<.5){b[q].mark='T';if(ownKing>=0){b[ownKing].safe=3;b[ownKing].free=3}st.skip=3;return '13ª Forma — TANJIRO! Seu Rei fica invulnerável e captura livremente por 3 turnos; o bot não joga.'}
+  const ek=b.findIndex(x=>x&&x.c===enemy&&x.t==='K');b[q].mark='K';if(ek>=0)b[ek].fusion=2;return '13ª Forma — KOKUSHIBO! O Rei inimigo virou fusão de todas as peças por 2 jogadas. Se não capturar nada nesse tempo, ele morre.'}
+ case'rainbow':{st.banish=(st.banish||[]);around(s,1,q=>{if(b[q]&&b[q].c===enemy&&b[q].t!=='K'){st.banish.push({p:{...b[q]},s:q,turns:5,returnable:true});b[q]=null}});break}
+ case'disintegration':if(st.usedDisintegration)return 'Disintegration já foi usada.';st.usedDisintegration=1;take(s);break;
+ case'absolute':b.forEach(p=>{if(p&&p.c===side)p.safe=2});break;
+ case'counterattack':st.counterZone={s,owner:side,turns:2};break;
+ case'breath':{const axis=AXS();for(let q=0;q<64;q++)if(axis==='col'?q%8===x:(q>>3)===y){if(b[q]&&b[q].c===enemy&&b[q].t!=='K')take(q);else if(b[q]&&b[q].c===side&&b[q].t!=='K'){const d=randomEmpty(side==='w'?0:0,side==='w'?3:7);if(d>=0){b[d]=b[q];b[q]=null;b[d].safe=0}}}break}
+ case'tail':{const cells=[];around(s,1,q=>{if(b[q])cells.push(q)});cells.sort((a,b)=>b%8-a%8);cells.forEach(q=>{const p=b[q],d=(q>>3)*8+(q%8+1);if(!p||p.t==='K')return;if(q%8===7||b[d])b[q]=null;else{b[d]=p;b[q]=null}});break}
+ case'detroit':{for(let yy=Math.max(0,y-1);yy<=Math.min(7,y);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(7,x+1);xx++)take(yy*8+xx);}{const a=b.map((p,q)=>p&&p.c===side&&p.t!=='K'?q:-1).filter(q=>q>=0);if(a.length)b[a[Math.floor(Math.random()*a.length)]]=null}break;
+ case'blackwhip':for(const q of sel){const p=b[q];if(!p||p.c!==enemy||p.t==='K')continue;const opts=[];around(ownKing,1,z=>{if(!b[z])opts.push(z)});if(opts.length){b[opts[0]]=p;b[q]=null}}break;
+ case'hiddenlotus':take(s);break;
+ case'gates':b.forEach(p=>{if(p&&p.c===side)p.haste=2});break;
+ case'bankai':{const a=b.map((p,q)=>p&&p.c===side&&p.t!=='K'&&p.t!=='Q'&&p.t!=='SD'?q:-1).filter(q=>q>=0);if(a.length)b[a[Math.floor(Math.random()*a.length)]].bankai=1;st.bankaiUsed=1;break}
+ case'hollowrush':{const a=b.map((p,q)=>p&&p.t!=='K'&&p.t!=='Q'&&p.t!=='SD'?q:-1).filter(q=>q>=0);if(a.length)b[a[Math.floor(Math.random()*a.length)]]=null;break}
+ case'stardust':{if(b[s])return 'Escolha uma casa vazia.';let c=null;for(const dx of[0,-1,1])for(const dy of[-1,1,0]){const cx=x+dx,cy=y+dy;if(!c&&(dx||dy)&&cx>=1&&cx<=6&&cy>=1&&cy<=6)c=[cx,cy]}const R=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]].map(([i,j])=>(c[1]+j)*8+c[0]+i);b[s]={t:'SD',c:side,sh:99,safe:99,ring:R,ri:R.indexOf(s),dir:0,n:0};st.usedStardust=1;break}
+ case'bigbang':{const types=['Q','B','R','N'];const typ=b[s]&&types.includes(b[s].t)?b[s].t:types[Math.floor(Math.random()*types.length)];for(let q=0;q<64;q++)if(b[q]&&b[q].t===typ)b[q]=null;st.usedBigBang=1;return 'Big Bang Kamehameha removeu a classe '+typ+'.'}
+ case'spiritsword':for(const dy of[1,-1])for(let n=-7;n<=7;n++){const nx=x+n,ny=y+n*dy;if(nx>=0&&nx<8&&ny>=0&&ny<8){const q=ny*8+nx;if(b[q]&&b[q].c===enemy&&b[q].t!=='K')take(q)}}if(ownKing>=0){let best=ownKing,bd=99;for(let q=0;q<64;q++)if(!b[q]||q===ownKing){const dd=Math.max(Math.abs(q%8-3.5),Math.abs((q>>3)-3.5));if(dd<bd){bd=dd;best=q}}b[best]=b[ownKing];if(best!==ownKing)b[ownKing]=null}st.usedSpirit=1;break;
+ case'finalkame':{const vertical=AXS()==='col';for(let q=0;q<64;q++)if(vertical?q%8===x:(q>>3)===y){if(b[q]&&b[q].t!=='K')b[q]=null}st.usedFinalKame=1;break}
+ case'dimensionslash':{const vertical=AXS()==='col';for(let q=0;q<64;q++)if(vertical?q%8===x:(q>>3)===y)take(q);break}
+ case'lightless':{const p=b[s];if(!p||p.c!==side||p.t==='K')return 'Escolha uma peça aliada que não seja o Rei.';let d=-1,bd=99;for(let yy=0;yy<8;yy++){const q=yy*8;if(q===s||!b[q]){const dd=Math.abs(yy-y);if(dd<bd){bd=dd;d=q}}}if(d<0)return 'A coluna da esquerda está cheia.';if(d!==s){b[d]=p;b[s]=null}st.zones=(st.zones||[]).concat([{id,owner:side,s:d,r:1,turns:2}]);break}
+ case'justice':for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=3;n++){const q=(y+dy*n)*8+x+dx*n;if(valid(q)&&b[q]&&b[q].c===enemy&&b[q].t!=='K'){take(q);break}}break;
+ case'stone':{let found=false;line(s,7,'beam',q=>{if(!found&&b[q]&&b[q].c===enemy&&b[q].t!=='K')found=take(q)});const a=b.map((p,q)=>p&&p.c===enemy&&p.t!=='K'?q:-1).filter(q=>q>=0);if(a.length&&ownKing>=0){const q=a[0],opts=[];around(ownKing,1,z=>{if(!b[z])opts.push(z)});if(opts.length){b[opts[0]]=b[q];b[q]=null}}break}
+ case'scythe':{const bx=x<4?4:0,by=y<4?4:0;around(s,1,q=>{const p=b[q];if(p&&p.c===enemy&&p.t!=='K'){if(['Q','R','B','N'].includes(p.t)){const e=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){const d=(by+j)*8+bx+i;if(!b[d])e.push(d)}if(e.length){b[e[Math.floor(Math.random()*e.length)]]=p;b[q]=null}else take(q)}else take(q)}});break}
+ case'carbine':{const axis=AXS(),hits=[];for(let q=0;q<64;q++)if((axis==='row'?(q>>3)===y:q%8===x)&&b[q]&&b[q].c===enemy&&b[q].t!=='K'&&b[q].t!=='W')hits.push(q);const dist=q=>Math.abs(axis==='row'?q%8-x:(q>>3)-y);hits.sort((a,c)=>dist(a)-dist(c));if(hits.length){take(hits[0]);if(hits.length>1)take(hits[hits.length-1])}break}
+ case'zoltraak':{const hits=[],axis=AXS();for(let q=0;q<64;q++)if((axis==='row'?(q>>3)===y:q%8===x)&&b[q]&&b[q].c===enemy&&b[q].t!=='K')hits.push(q);const dist=q=>Math.abs(axis==='row'?q%8-x:(q>>3)-y);hits.sort((a,c)=>dist(a)-dist(c));if(hits.length>=3)hits.forEach(take);else if(hits.length)take(hits[0]);break}
+ case'magicdef':b.forEach(p=>{if(p&&p.c===side)p.safe=2});st.zones=(st.zones||[]).concat([{id,owner:side,s,r:2,turns:2}]);break;
+ case'pucciacid':around(s,2,q=>{if(b[q]&&b[q].c===enemy&&near(st,side,q,1))take(q)});break;
+ case'puccidisk':if(b[s]&&b[s].c===enemy&&b[s].t!=='K'){b[s].c=side;b[s].converted=3}break;
+ case'pull360':{const p=b[s];if(!p||p.t==='K')return;const opts=[];around(ownKing,2,q=>{if(!b[q])opts.push(q)});if(opts.length){b[opts[0]]=p;b[s]=null}break}
+ case'california':{const p=b[s];if(!p||p.c!==side||p.t==='K')return;p.oldType=p.t;p.t='K';p.tempKing=3;p.safe=3;p.mihVariant=!!PS.d2;break}
+ case'devoto':for(let q=0;q<64;q++)if(b[q]&&b[q].t!=='K'&&b[q].t!=='PD'){const d=randomEmpty(0,7);if(d>=0){b[d]=b[q];b[q]=null}}st.usedDevoto=1;break;
+ case'knives':{const queue=[s],seen=new Set();while(queue.length){const q=queue.shift();if(seen.has(q))continue;seen.add(q);around(q,1,z=>{if(b[z]&&b[z].t!=='K'&&b[z].t!=='PD'&&b[z].c!==side){take(z);queue.push(z)}})}st.usedKnives=1;break}
+ case'universalreset':{const fresh=init();Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,fresh);st.cd.w=AB.map(a=>GATE[a.id]?0:CD);st.usedAbilities={};st.log=[];st.rk=0;st.pbl=0;st.bk=0;st.bone=0;st.used=0;st.more=0;st.n=0;st.pucciGame=1;st.pucciStartBishops=cnt('B','w');st.capturedTypes={P:0,B:0,R:0,N:0,Q:0,K:0};st.usedReset=1;return 'Reset Universal: a partida voltou ao início.';}
+ }
+ return ab.n+' ativado!';
+}
+
+function run(st,side,ab,sel){if(qOKab(ab))return run0(st,side,ab,sel);const qs=[];st.b.forEach((p,i)=>{if(p&&p.t==='Q')qs.push([i,p,{...p}])});const r=run0(st,side,ab,sel);qs.forEach(([i,p,c])=>{const at=st.b.indexOf(p);if(at===i&&JSON.stringify(p)===JSON.stringify(c))return;if(at>=0)st.b[at]=null;Object.keys(p).forEach(k=>delete p[k]);Object.assign(p,c);if(!st.b[i])st.b[i]=p;else{const e=st.b.findIndex(q=>!q);if(e>=0)st.b[e]=p}});return r}
+function run0(st,side,ab,sel){if(ab.k==='rw'){const n0=(st.zones||[]).length,r=runRW(st,side,ab,sel);(st.zones||[]).slice(n0).forEach(z=>z.fresh=1);return r}const b=st.b,s0=sel[0],k=ab.k,x=s0%8,y=s0>>3;
+ const lose=()=>{const o=b.map((p,i)=>p&&p.c==side&&p.t!='K'?i:-1).filter(i=>i>=0);if(o.length)b[o[Math.floor(Math.random()*o.length)]]=null};
+ const hit=q=>{const p=b[q];if(p&&p.c!=side&&p.t!='K'&&!p.sh)b[q]=null};
+ switch(k){
+  case'shield':b[s0].sh=2;break;
+  case'counter':b[s0].cn=2;break;
+  case'promo':b[s0].t='Q';break;
+  case'blast':area(s0,q=>{if(b[q]&&b[q].t!='K')b[q]=null});break;
+  case'burn':area(s0,hit);break;
+  case'pawns':area(s0,q=>{if(b[q]&&b[q].t=='P')hit(q)});break;
+  case'col':for(let i=0;i<8;i++)hit(i*8+x);break;
+  case'row':for(let i=0;i<8;i++)hit(y*8+i);break;
+  case'diag':for(let i=-7;i<8;i++){if(x+i>=0&&x+i<8){if(y+i>=0&&y+i<8)hit((y+i)*8+x+i);if(y-i>=0&&y-i<8)hit((y-i)*8+x+i)}}break;
+  case'adj':case'r2':b[s0]=null;break;
+  case'freeze':b[s0].fz=2;break;
+  case'freeze3':area(s0,q=>{if(b[q]&&b[q].c!=side)b[q].fz=1});break;
+  case'tele':case'dash':b[sel[1]]=b[s0];b[s0]=null;break;
+  case'swap':{const t=b[s0];b[s0]=b[sel[1]];b[sel[1]]=t;break}
+  case'conv':b[s0].c=side;break;
+  case'clone':b[sel[1]]={t:b[s0].t,c:b[s0].c};break;
+  case'undo':st.b=st.snap;st.snap=null;break;
+  case'reset':st.b=init().b;st.snap=null;st.tr=null;break;
+  case'push':area(s0,q=>{const p=b[q];if(!p||q==s0||p.c==side||p.t=='K'||p.sh)return;const qx=q%8,qy=q>>3,nx=qx+Math.sign(qx-x),ny=qy+Math.sign(qy-y);
+   if(nx<0||nx>7||ny<0||ny>7){b[q]=null;return}if(!b[ny*8+nx]){b[ny*8+nx]=p;b[q]=null}});break;
+  case'hook':{const kp=b.findIndex(p=>p&&p.c==side&&p.t==(ab.by=='Q'?'Q':'K'));let best=-1,bd=99;
+   area(kp,q=>{if(!b[q]){const d=Math.abs(q%8-x)+Math.abs((q>>3)-y);if(d<bd){bd=d;best=q}}});
+   if(best<0)return'Sem espaço ao redor!';b[best]=b[s0];b[s0]=null;break}
+  case'spin':{const ring=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]].map(d=>(y+d[1])*8+x+d[0]),v=ring.map(q=>b[q]);ring.forEach((q,i)=>b[q]=v[(i+7)%8]);break}
+  case'rain':{const o=b.map((p,i)=>p&&p.c!=side&&p.c!='n'&&p.t!='K'&&!p.sh?i:-1).filter(i=>i>=0);for(let n=0;n<2&&o.length;n++)b[o.splice(Math.floor(Math.random()*o.length),1)[0]]=null;break}
+  case'revive':{const t=st.gy.pop();if(t)b[s0]={t,c:side};break}
+  case'awall':{const ex=sel[1]%8,ey=sel[1]>>3,sx=Math.sign(ex-x),sy=Math.sign(ey-y);let dx=1,dy=0;if(sx===0&&sy!==0){dx=0;dy=1}else if(sx!==0&&sy!==0){dy=sx*sy>0?1:-1}for(let n=-2;n<=2;n++){const nx=x+dx*n,ny=y+dy*n;if(nx<0||nx>7||ny<0||ny>7)continue;const q=ny*8+nx,p=b[q];if(p&&p.c===opp(side)&&p.t!=='K')b[q]=null;if(!b[q])b[q]={t:'W',c:'n',sh:4}}break}
+ case'wall':for(const d of[-1,0,1]){const nx=x+d;if(nx>=0&&nx<8&&!b[y*8+nx])b[y*8+nx]={t:'W',c:'n',sh:4}}break;
+  case'trap':st.tr={sq:s0,o:side};return'Armadilha escondida!';
+  case'chain':{b[s0]=null;let best=-1,bd=4;b.forEach((p,i)=>{if(p&&p.c!=side&&p.c!='n'&&p.t!='K'&&!p.sh){const d=Math.max(Math.abs(i%8-x),Math.abs((i>>3)-y));if(d<bd){bd=d;best=i}}});if(best>=0)b[best]=null;break}
+  case'kswap':{const kp=b.findIndex(p=>p&&p.c==side&&p.t=='K'),t=b[s0];b[s0]=b[kp];b[kp]=t;break}
+  case'curse':b[s0].t='P';break;
+  case'haste':st.more=1;break;
+  case'stop':b.forEach(p=>{if(p&&p.c!=side&&p.t!='W')p.fz=1});break;
+  case'bet':if(Math.random()<.5){b[s0]=null;return'A aposta deu certo!'}lose();return'A aposta falhou…';
+  case'dice':{const d=1+Math.floor(Math.random()*6);if(d>=4){b[s0]=null;return'Dado '+d+': a peça caiu!'}if(d==1){lose();return'Dado 1: desastre! Você perdeu uma peça.'}return'Dado '+d+': nada aconteceu.'}
+  case'ecard':{const a=b[s0],e=b[sel[1]],ca=cls(a.t),ce=cls(e.t);
+   if(ca==ce){b[s0]=null;b[sel[1]]=null;return'Empate: as duas peças caíram!'}
+   if((ce-ca+3)%3==1){b[sel[1]]=null;return'Sua peça venceu o duelo!'}b[s0]=null;return'Sua peça perdeu o duelo…'}}
+ return ab.n+'!'}
+const ev=(st,side)=>{let s=0;for(let i=0;i<64;i++){const p=st.b[i];if(p){const v=V[p.t]+(p.t=='P'?(p.c=='w'?7-(i>>3):i>>3)*6:0);s+=p.c==side?v:-v}}return s};
+let DL=0;
+function nm(st,side,d,a,b){if(Date.now()>DL)throw 0;if(d==0)return ev(st,side);const ms=moves(st,side);if(!ms.length)return 0;
+ ms.sort((x,y)=>(st.b[y[1]]?V[st.b[y[1]].t]||0:0)-(st.b[x[1]]?V[st.b[x[1]].t]||0:0));let best=-1e9;
+ for(const m of ms){const c=cl(st),cap=doMove(c,m);let v;if(cap&&cap.t=='K')v=20000+d;else{endT(c,side);v=-nm(c,opp(side),d-1,-b,-a)}
+  if(v>best)best=v;if(best>a)a=best;if(a>=b)break}return best}
+function think(cb){const ms=moves(G,'b');
+ if(diff==0&&Math.random()<.85)return cb(ms[Math.floor(Math.random()*ms.length)]);
+ const MD=[0,0,1,2,3,5][diff],N=[180,110,55,20,4,0][diff],T=[0,0,200,300,400,450][diff];
+ setTimeout(()=>{let best=ms[0];const ord=ms.map(m=>[m,0]);
+  const ev1=(m,d)=>{const c=cl(G);c.tr=null;const cap=doMove(c,m);if(cap&&cap.t=='K')return 1e6;endT(c,'b');return d?-nm(c,'w',d,-1e9,1e9):ev(c,'b')};
+  if(MD<=1){let bs=-1e9;for(const m of ms){const v=ev1(m,MD)+Math.random()*N;if(v>bs){bs=v;best=m}}return cb(best)}
+  DL=Date.now()+T;
+  try{for(let d=1;d<=MD;d++){let bs=-1e9,bm=null;ord.sort((a,b)=>b[1]-a[1]);
+    for(const o of ord){o[1]=ev1(o[0],d)+Math.random()*N;if(o[1]>bs){bs=o[1];bm=o[0]}}best=bm||best}}catch(e){}
+  DL=Infinity;cb(best)},40)}
+/* ---------- áudio ---------- */
+let AC,mg,mus=true,sfx=true,trk=0,step=0,nxt=0;
+const PADS=[[[146.83,174.61,220,293.66],[116.54,174.61,233.08,293.66],[87.31,174.61,220,261.63],[130.81,196,261.63,329.63]],[[110,164.81,220,261.63],[87.31,174.61,220,261.63],[130.81,196,261.63,329.63],[98,196,246.94,293.66]]];
+function note(f,t,d,type,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest||mg);o.start(t);o.stop(t+d+.05)}
+function sched(){if(!mus){nxt=AC.currentTime+.2;return}
+ while(nxt<AC.currentTime+.8){const ch=PADS[trk][Math.floor(step/8)%4];
+  if(step%8==0)ch.forEach(f=>note(f,nxt,4.4,'sine',.05));
+  if(trk==0)note(ch[[0,1,2,3,2,1,3,2][step%8]]*2,nxt,1.2,'triangle',.045);else if(step%2==0&&Math.random()<.8)note(ch[1+Math.floor(Math.random()*3)]*2,nxt,2,'triangle',.05);
+  nxt+=.5;step++}}
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.55;mg.connect(AC.destination);nxt=AC.currentTime+.2;setInterval(sched,250)}
+ if(AC.state=='suspended')AC.resume()}
+function tap(cap){if(!AC||!sfx)return;const t=AC.currentTime,len=AC.sampleRate*.08,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+ const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=buf;f.type='bandpass';f.frequency.value=cap?900:1500;f.Q.value=1.2;g.gain.value=cap?1.2:.8;n.connect(f).connect(g).connect(AC.destination);n.start(t);
+ const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(cap?170:230,t);o.frequency.exponentialRampToValueAtTime(90,t+.08);og.gain.setValueAtTime(.5,t);og.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(og).connect(AC.destination);o.start(t);o.stop(t+.13)}
+function zap(){if(!AC||!sfx)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(900,t+.4);f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+.65);
+ [523.25,659.25,783.99].forEach((fr,i)=>note(fr,t+.25+i*.07,1.2,'sine',.08,AC.destination))}
+function tg(){document.querySelectorAll('.mus').forEach(e=>e.textContent=(mus?'🎵':'🔇')+(e.dataset.l||''));document.querySelectorAll('.sfx').forEach(e=>e.textContent=(sfx?'🔊':'🔈')+(e.dataset.l||''))}
+document.querySelectorAll('.mus').forEach(e=>e.onclick=()=>{mus=!mus;if(mg)mg.gain.value=mus?.55:0;tg()});
+document.querySelectorAll('.sfx').forEach(e=>e.onclick=()=>{sfx=!sfx;tg()});
+document.addEventListener('pointerdown',audio,{once:true});
+
+/* ---------- animações de ataque ---------- */
+function fx(ab,src,sel){const F=$('#fx'),P=s=>[(s%8+.5)*12.5,((s>>3)+.5)*12.5],k=ab.k,t=sel[0]??27;
+ const mk=(css,txt)=>{const e=document.createElement('div');e.className='fxe';e.style.cssText=css;if(txt)e.textContent=txt;F.appendChild(e);setTimeout(()=>e.remove(),1800);return e};
+ const ring=(s,z,dl)=>{const[x,y]=P(s);mk(`left:${x}%;top:${y}%;width:${z}%;height:${z}%;opacity:0;background:radial-gradient(circle,#fff,${ab.c} 45%,transparent 72%)`,ab.e).animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.15)',opacity:0}],{duration:800,delay:dl,fill:'both'})};
+ const fly=(a,b,dl)=>{const[x1,y1]=P(a),[x2,y2]=P(b);mk(`transform:translate(-50%,-50%);left:${x1}%;top:${y1}%`,ab.e).animate([{left:x1+'%',top:y1+'%',opacity:1},{left:x2+'%',top:y2+'%',opacity:.2}],{duration:450,delay:dl,fill:'both',easing:'ease-in'})};
+ const bar=(css,dl)=>mk(css+`;background:${ab.c};box-shadow:0 0 22px ${ab.c};border-radius:6px;opacity:0`).animate([{opacity:0},{opacity:.9},{opacity:0}],{duration:800,delay:dl,fill:'both'});
+ if(ab.k==='rw'){const[x,y]=P(t),e=document.createElement('div');e.className='rwfx';e.style.setProperty('--fxc',ab.c||'#fff');e.style.clipPath='polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)';F.appendChild(e);setTimeout(()=>e.remove(),1100);if(LINE.includes(ab.id)){const v=sel[1]!==undefined&&sel[1]%8===t%8&&sel[1]!==t;fly(src,t,0);bar(v?`left:${P(t)[0]-6.25}%;top:0;width:12.5%;height:100%`:`left:0;top:${P(t)[1]-6.25}%;width:100%;height:12.5%`,400);ring(t,30,400)}else ring(t,60,80);return}
+ if(k=='col'){fly(src,t,0);bar(`left:${P(t)[0]-6.25}%;top:0;width:12.5%;height:100%`,400)}
+ else if(k=='row'){fly(src,t,0);bar(`left:0;top:${P(t)[1]-6.25}%;width:100%;height:12.5%`,400)}
+ else if(k=='diag'){fly(src,t,0);const[x,y]=P(t);[45,-45].forEach(a=>bar(`left:${x-75}%;top:${y-6.25}%;width:150%;height:12.5%;transform:rotate(${a}deg)`,400))}
+ else if(['blast','burn','freeze3','pawns'].includes(k)){fly(src,t,0);ring(t,k=='pawns'?30:40,400)}
+ else if(['stop','haste','undo','reset'].includes(k))ring(src,120,0);
+ else if(k=='rain'){for(let i=0;i<3;i++)ring(Math.floor(Math.random()*64),24,i*250)}
+ else if(k=='spin')ring(t,46,0);
+ else if(k=='hook'){fly(t,src,0);ring(src,22,420)}
+ else if(k=='kswap'){fly(t,src,0);fly(src,t,0);ring(src,22,420);ring(t,22,420)}
+ else if(k=='wall'||k=='awall'){[-1,0,1].forEach((d,i)=>ring(Math.max(0,Math.min(63,t+d)),22,i*120))}
+ else if(k=='trap')ring(t,16,0);
+ else if(k=='push'){fly(src,t,0);ring(t,34,400)}
+ else if(['tele','dash','swap','clone'].includes(k)){fly(t,sel[1],0);ring(sel[1],22,400);if(k=='swap'){fly(sel[1],t,0);ring(t,22,400)}}
+ else if(['shield','counter','promo','revive'].includes(k))ring(t,26,0);
+ else{const e=sel[sel.length-1];fly(src,e,0);ring(e,20,420)}}
+
+/* ---------- jogo ---------- */
+const sqn=s=>'abcdefgh'[s%8]+(8-(s>>3));
+const cnt=(t,c)=>G.b.filter(p=>p&&p.t==t&&p.c==c).length;
+const srcOf=a=>G.b.findIndex(p=>p&&p.c=='w'&&p.t==(a.by=='Q'?'Q':'K'));
+const ready=i=>!G.used&&!(AB[i].req&&!G[AB[i].req])&&!(AB[i].uses&&((G.useCount||{})[AB[i].id]||0)>=AB[i].uses)&&!(AB[i].id==='regen'&&!G.gy.some(t=>t!=='Q'&&t!=='K'))&&!(AB[i].id==='resurrect'&&!(G.egy||[]).some(t=>t!=='Q'&&t!=='K'))&&!(AB[i].id==='emergency'&&!G.gy.length)&&!(AB[i].id==='hollowrush'&&!G.b.some(p=>p&&p.bankai&&p.c==='w'))&&G.cd.w[i]<=0&&srcOf(AB[i])>=0&&!(AB[i].id==='universalreset'&&(!PS.resetUnlocked||(G.n||0)<40))&&!(GATE[AB[i].id]&&(G.n||0)<GATE[AB[i].id])&&!(G.usedAbilities&&G.usedAbilities[AB[i].id])&&!(AB[i].k=='undo'&&!G.snap)&&!(AB[i].k=='revive'&&!G.gy.length)&&!(AB[i].k=='hook'&&!room(AB[i]));
+const room=a=>{let o=0;area(srcOf(a),q=>{if(!G.b[q])o=1});return o};
+function say(t){$('#st').textContent=t}
+function banner(t){const e=$('#bn');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
+function endMsg(t,p){$('#et').textContent=t;$('#ep').textContent=p;$('#end').hidden=false}
+function fin(win,t,p){over=1;render();let ex='';
+ if(!G.fined){G.fined=1;if(win===true){PS.wins=(PS.wins||0)+1;if(!G.qLost&&cnt('Q','w')>=1)PS.wq=1;if(!G.rLost&&cnt('R','w')>=1)PS.wr=1;if(G.mateWin){PS.mates=(PS.mates||0)+1;if(!G.mateQ)PS.mateNoQ=1}if(['Q','B','N','R'].every(k=>(G.capTy||{})[k]))PS.cap4t=1;if(diff===2){PS.intStreak=(PS.intStreak||0)+1;PS.intBest=Math.max(PS.intBest||0,PS.intStreak);if(!G.usedAbilitiesCount)PS.intNoAb=(PS.intNoAb||0)+1}if(diff===5)PS.bobbyWin=1}else if(diff===2)PS.intStreak=0}
+ if(!PS.alu&&alm().every(m=>m[1]>=m[2])){PS.alu=1;ex+='Alucard liberado! '}if(!PS.rhu&&rhm().every(m=>m[1]>=m[2])){PS.rhu=1;ex+='Reinhard liberado! '}
+
+ if(G.pucciGame){
+  if(G.bone)PS.bone=1;
+  if(G.babyGot&&win===true)PS.greenBaby=1;
+  if((G.mih360||0)>=5)PS.mih360=Math.max(PS.mih360||0,5);
+  if((G.mihdisk||0)>=7)PS.mihdisk=Math.max(PS.mihdisk||0,7);
+  if(win===true&&cnt('B','w')>=G.pucciStartBishops)PS.mihwin=(PS.mihwin||0)+1;
+  if(win===false){
+   const alive=G.b.filter(q=>q&&q.c==='w');
+   const types=alive.map(q=>q.t);
+   if(types.every(t=>t==='K'||t==='B'))PS.mihfinal=(PS.mihfinal||0)+1;
+   if(types.every(t=>t==='K'||t==='P'))PS.mihfinal=(PS.mihfinal||0)+1;
+   if(types.every(t=>t==='K'||t==='N'))PS.mihfinal=(PS.mihfinal||0)+1;
+   if(types.every(t=>t==='K'||t==='R'))PS.mihfinal=(PS.mihfinal||0)+1;
+   if(types.every(t=>t==='K'))PS.mihfinal=(PS.mihfinal||0)+1;
+   if((G.n||0)<47)PS.mihfinal=(PS.mihfinal||0)+1;
+  }
+  if(win===true&&PS.d1&&PS.mihp>=2&&PS.mihb>=3&&PS.mihr>=5&&PS.mihq>=7&&PS.mihk>=11&&PS.mih360>=5&&PS.mihwin>=3&&PS.mihbishop>=13&&PS.mihdisk>=7&&PS.mihfinal>=6&&G.usedAbilitiesCount===0){PS.mihlast=1;PS.d2=1;ex='Made in Heaven liberado!';}
+  if(!PS.d1&&PS.bone&&PS.cmoonKills>=36&&PS.cmoonB>=2&&PS.cmoonR>=2&&PS.cmoonN>=2&&PS.greenBaby){PS.d1=1;ex='C-MOON liberado!';}
+ }
+ if(CH[pc].n==='Pucci'&&win===true&&diff===5&&PS.d2){PS.resetUnlocked=1;ex+=(ex?' ':'')+'Reset Universal liberado após vitória no Bobby!';}
+ save();endMsg(t,p+(ex?'\n'+ex:''))}
+function after(side){G.n=(G.n||0)+1;G.used=0;G.more=0;endT(G,side);if(G.n>=20)PS.sv20=1;
+ if(G.babyEvent&&!G.babyGot&&G.n%2===0){for(let q=0;q<64;q++){const p=G.b[q];if(p&&p.t!=='K'&&p.t!=='BB'){if(p.shrink){G.b[q]=null}else{p.t='P';p.shrink=1}}}}
+ if(G.babyEvent&&!G.babyGot){const q=G.b.findIndex(p=>p&&p.t==='BB');if(q>=0){const opts=[];const x=q%8,y=q>>3;for(const [dx,dy] of [...BD,...ND]){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<8&&ny>=0&&ny<8&&!G.b[ny*8+nx])opts.push(ny*8+nx)}if(opts.length){G.b[opts[Math.floor(Math.random()*opts.length)]]=G.b[q];G.b[q]=null}}}
+ if(side==='w'&&attacked(G,'b')&&!mated(G,'b')){G.checks=(G.checks||0)+1;PS.chkT=(PS.chkT||0)+1;if(G.checks>=3)PS.chk3=1}
+ let t=opp(side);
+ if(side==='w'&&G.skip>0){G.skip--;endT(G,t);G.log.push({s:'Bot',t:'⏸ Tanjiro: perdeu o turno'});say('⏸ Tanjiro: o bot perdeu o turno!');t=side}
+ if(!moves(G,t).length&&G.b.some(p=>p&&p.c==t&&p.fz)){endT(G,t);G.snap=null;G.log.push({s:t=='b'?'Bot':'Você',t:'⏸ perdeu o turno (congelado)'});say(t=='b'?'⏸ O bot perdeu o turno!':'⏸ Você perdeu o turno!');t=side}
+ turn=t;
+ if(turn==='b'&&mated(G,'b')){G.mateWin=1;G.mateQ=G.lastPt==='Q'}
+ if(mated(G,turn)&&!(turn=='w'&&G.babyGot)&&!(turn=='w'&&AB.some((a,j)=>ready(j))))return fin(turn=='b','Xeque-mate! '+(turn=='b'?'👑':'💀'),turn=='b'?'O rei do bot não tem escapatória.':'Seu rei não tem escapatória e não há habilidade pronta.');
+ if(!moves(G,turn).length)return fin(null,'Empate','Sem jogadas possíveis.');
+ render();if(turn=='b'){const ses=SES;setTimeout(()=>{if(ses===SES)botTurn()},750)}}
+function mv(side,m){const p=G.b[m[0]],pt=p.t,fus=p.fusion,cap=doMove(G,m);last=m;tap(!!cap);
+ if(cap&&cap.c==='w'&&side==='b')G.b=G.b.map(q=>q&&q.t==='SD'?null:q);
+ if(side==='w'){G.lastPt=pt;if(cap&&cap.c==='b'&&!['BB','W'].includes(cap.t)){G.caps=(G.caps||0)+1;PS.capT=(PS.capT||0)+1;if(G.caps>=5)PS.cap5=1;(G.capTy=G.capTy||{})[pt]=1;if(pt==='N')PS.knCap=(PS.knCap||0)+1;if(cap.t!=='K')(G.egy=G.egy||[]).push(cap.t)}}else if(cap&&cap.c==='w'){if(cap.t==='Q')G.qLost=1;if(cap.t==='R')G.rLost=1}
+ if(fus){const k=G.b[m[1]];if(k){if(cap)k.fkill=1;k.fusion=fus-1;if(k.fusion<=0){delete k.fusion;if(!k.fkill&&k.t==='K'){G.b[m[1]]=null;G.log.push({s:'Bot',t:'☠ Kokushibo: o Rei não capturou e morreu'})}}}}
+ if(side==='b'&&G.counterZone&&cap&&m[1]>=0){const z=G.counterZone;if(Math.abs(m[1]%8-z.s%8)<=1&&Math.abs((m[1]>>3)-(z.s>>3))<=1){G.b[m[1]]=cap;G.b[m[0]]=null;G.counterZone=null;}}
+ G.log.push({s:side=='w'?'Você':'Bot',t:`${GL[pt]}\uFE0E ${sqn(m[0])}→${sqn(m[1])}${cap?' ×'+GL[cap.t]+'\uFE0E':''}`});
+ if(cap&&side==='w'&&G.pucciGame){const key={P:'mihp',B:'mihb',R:'mihr',Q:'mihq',K:'mihk'}[cap.t];if(key)PS[key]=(PS[key]||0)+1;if(pt==='B')PS.mihbishop=(PS.mihbishop||0)+1;}
+ if(cap){if(side=='b'&&cap.t!='K'){G.gy.push(cap.t);if(G.ultra>0&&CH[pc].n==='Vegeta Ultra Ego'){const ix=AB.findIndex(a=>a.id==='finalflash');if(ix>=0)G.cd.w[ix]=Math.max(0,G.cd.w[ix]-1)}}if(side==='w'&&cap.t==='BB'&&G.babyEvent){G.babyGot=1;G.babyEvent=0;G.b.forEach(p=>{if(p&&p.c==='w')p.t='B'});say('Você capturou o Bebê Verde! Todas as suas peças viraram bispos.');}
+ if(side=='w'&&G.pucciGame&&cap.t!=='BB'){G.capturedTypes=G.capturedTypes||{};G.capturedTypes[cap.t]=(G.capturedTypes[cap.t]||0)+1;PS.cmoonKills=(PS.cmoonKills||0)+1;if(cap.t==='B')PS.cmoonB=(PS.cmoonB||0)+1;if(cap.t==='R')PS.cmoonR=(PS.cmoonR||0)+1;if(cap.t==='N')PS.cmoonN=(PS.cmoonN||0)+1;if(cap.t==='R'&&!G.bone&&Math.random()<.10){G.bone=1;PS.bone=1;save();banner('OSSO DO DIO ENCONTRADO!');}}
+ if(side=='w'){if(cap.t=='R'){G.rk++;if(G.bone){say('🦴 Você encontrou o Osso do Dio!')}}if(cap.t=='B'&&!G.pbl)G.bk=1}else if(cap.t=='B')G.pbl=1}
+ if(cap&&cap.t==='BB'&&side==='b'){G.babyEvent=0;return fin(false,'Bebê Verde perdido','O bot capturou o Bebê Verde. Xeque-mate instantâneo.')}
+ const dead=['w','b'].find(c=>!G.b.some(q=>q&&q.t=='K'&&q.c==c));
+ if(dead&&!(dead==='w'&&G.babyGot))return fin(dead=='b',dead=='b'?'Vitória! 👑':'Derrota 💀',dead=='b'?'O rei do bot caiu.':'Seu rei caiu.');
+ if(side=='w'&&G.more>0){G.more--;sel=null;say('Jogue de novo!');return render()}
+ after(side)}
+function fire(i,s){const ab=AB[i],src=srcOf(ab);busy=1;mode=null;sel=null;render();fx(ab,src,s);zap();banner(CH[pc].n+' · '+ab.n);
+ const ses=SES;setTimeout(()=>{if(ses!==SES)return;const en0=G.b.filter(q=>q&&q.c==='b').map(q=>q.t);const r0=cnt('R','b'),b0=cnt('B','b'),w0=cnt('B','w'),msg=run(G,'w',ab,s)||ab.n+'!';
+  G.rk+=Math.max(0,r0-cnt('R','b'));if(cnt('B','b')<b0&&!G.pbl)G.bk=1;if(cnt('B','w')<w0)G.pbl=1;
+  G.log.push({s:'Você',t:'✨ '+ab.n});G.usedAbilitiesCount=(G.usedAbilitiesCount||0)+1;if(G.pucciGame&&ab.id==='pull360')G.mih360=(G.mih360||0)+1;if(G.pucciGame&&ab.id==='puccidisk'&&s[0]!==undefined&&G.b[s[0]]&&G.b[s[0]].t==='Q')G.mihdisk=(G.mihdisk||0)+1;G.cd.w[i]=ab.cd||CD;G.useCount=G.useCount||{};G.useCount[ab.id]=(G.useCount[ab.id]||0)+1;{const cn=a=>a.reduce((o,t)=>(o[t]=(o[t]||0)+1,o),{}),e0=cn(en0),e1=cn(G.b.filter(q=>q&&q.c==='b').map(q=>q.t));for(const t in e0){const d=e0[t]-(e1[t]||0);for(let n=0;n<d;n++)if(t!=='K'&&t!=='BB'&&t!=='W'){(G.egy=G.egy||[]).push(t);G.caps=(G.caps||0)+1;PS.capT=(PS.capT||0)+1}}if((G.caps||0)>=5)PS.cap5=1}if(ab.id==='explosion')G.cd.w=G.cd.w.map(()=>5);G.used=1;if(['explosion','disintegration','stardust','bigbang','spiritsword','finalkame','devoto','knives','universalreset','bankai'].includes(ab.id))G.usedAbilities[ab.id]=1;last=null;busy=0;
+  say(msg+' Agora faça sua jogada.');render();if(!G.b.some(q=>q&&q.t==='K'&&q.c==='b'))return fin(true,'Vitória! 👑','O rei do bot caiu.');if(!G.b.some(q=>q&&q.t==='K'&&q.c==='w'))return fin(false,'Derrota 💀','Seu rei caiu.');if(!moves(G,'w').length)after('w')},520)}
+function botTurn(){if(over)return;G.snap=G.b.map(p=>p&&{...p});say('');const ses=SES;think(m=>{if(!over&&ses===SES)mv('b',m)})}
+function click(s){if(over||busy||turn!='w')return;
+ if(mode){const ab=AB[mode.i];
+  if(ok(G,'w',ab.tg[mode.sel.length],s,mode.sel)){mode.sel.push(s);if(mode.sel.length==ab.tg.length)return fire(mode.i,mode.sel);say((LINE.includes(ab.id)||ab.id==='lightblades'||ab.k==='awall')?ab.n+': toque numa 2ª casa para escolher a direção (mesma coluna = vertical, mesma linha = horizontal, em diagonal = diagonal).':ab.n+': escolha o 2º alvo.')}
+  else{mode=null;say('')}return render()}
+ const p=G.b[s];
+ if(sel!=null&&moves(G,'w').some(m=>m[0]==sel&&m[1]==s)){const m=[sel,s];sel=null;return mv('w',m)}
+ sel=p&&p.c=='w'&&!p.fz?s:null;render()}
+function render(){const dest=new Set(),tg=new Set();
+ if(mode){const ab=AB[mode.i];for(let s=0;s<64;s++)if(ok(G,'w',ab.tg[mode.sel.length],s,mode.sel))tg.add(s)}
+ else if(sel!=null)moves(G,'w').filter(m=>m[0]==sel).forEach(m=>dest.add(m[1]));
+ $('#board').innerHTML=G.b.map((p,s)=>{const x=s%8,y=s>>3;let c='sq '+((x+y)%2?'dk':'lt');
+  if(s==sel||(mode&&mode.sel.includes(s)))c+=' sl';if(dest.has(s))c+=' dt'+(p?' cp':'');if(tg.has(s))c+=' tg';
+  if(last&&(last[0]==s||last[1]==s))c+=' lm';if(p&&p.sh)c+=' sh';if(p&&p.fz)c+=' fz';if(p&&p.cn)c+=' cn';if(p&&p.safe)c+=' sh';if(p&&p.hidden)c+=' tp';if(p&&p.mark=='T')c+=' tj';if(p&&(p.mark=='K'||p.fusion))c+=' ks';if(G.tr&&G.tr.o=='w'&&G.tr.sq==s)c+=' tp';
+  const bd=(p&&p.blood?'🩸':'')||(p&&p.sealed?'🔒':'')||(p&&p.phoenix?'🔥':'')||(p&&p.shadow?'🌑':'')||(p&&p.nomove?'⛓️':'')||(p&&p.bankai?'⚔️':'')||(p&&p.c=='w'?(p.t=='K'?CH[pc].i:p.t=='Q'?CH[pc].q:''):'');
+  return `<div class="${c}" data-s="${s}">${p?`<i class="p${p.c}">${GL[p.t]}\uFE0E</i>`:''}${bd?`<em class="kb">${bd}</em>`:''}</div>`}).join('');
+ $('#turn').textContent=over?'':busy?'…':turn=='w'?(attacked(G,'w')?'⚠️ Xeque! Sua vez':'Sua vez'):'Bot pensando…';
+ $('#abs').innerHTML=AB.map((a,i)=>{const c=G.cd.w[i],off=!(turn=='w'&&!over&&!busy&&ready(i));
+  return `<button class="gb ab${mode&&mode.i==i?' on':''}" data-i="${i}" ${off?'disabled':''}><span>${a.by=='Q'?'<small>DAMA</small> ':''}${a.e} ${a.n}${a.uses>1?` <small>${Math.max(0,a.uses-((G.useCount||{})[a.id]||0))}x</small>`:''}</span>${a.req&&!G[a.req]?'<span class="dots">🔒</span>':GATE[a.id]?`<span class="dots"><b style="color:var(--gold)">${Math.min(G.n||0,GATE[a.id])}/${GATE[a.id]}</b></span>`:a.cd?`<span class="dots"><b style="color:var(--gold)">${c>0?c+'t':'✔'}</b></span>`:`<span class="dots">${[0,1,2,3,4].map(j=>`<i class="${j<CD-c?'f':''}"></i>`).join('')}</span>`}</button>`}).join('');
+ $('#hl').innerHTML=G.log.map((l,i)=>`<div><b>${i+1}.</b> ${l.s}: ${l.t}</div>`).reverse().join('')||'<div>Nenhuma jogada ainda.</div>'}
+$('#board').onclick=e=>{const d=e.target.closest('.sq');if(d)click(+d.dataset.s)};
+$('#abs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;const i=+b.dataset.i,ab=AB[i];
+ if(!ab.tg.length)return fire(i,[]);
+ if(mode&&mode.i==i){mode=null;say('')}else{mode={i,sel:[]};sel=null;say(ab.d+' Escolha o alvo.')}render()};
+/* aba de jogadas arrastável */
+const H=$('#hist'),hh=$('#hh');let hy=0,dr=null;
+const hMax=()=>H.offsetHeight-34;
+function setH(y,a){H.style.transition=a?'transform .25s':'none';H.style.transform=`translateY(${y-hMax()}px)`;hy=y}
+hh.onpointerdown=e=>{dr={y:e.clientY,s:hy,m:0};hh.setPointerCapture(e.pointerId)};
+hh.onpointermove=e=>{if(!dr)return;const d=e.clientY-dr.y;dr.m=Math.max(dr.m,Math.abs(d));setH(Math.max(0,Math.min(hMax(),dr.s+d)))};
+hh.onpointerup=()=>{if(!dr)return;const tap=dr.m<6,open=tap?hy<hMax()/2:hy>hMax()/2;setH(open?hMax():0,1);dr=null};
+function start(){if(lk(CH[pc])){tab=1;cards();return}SES++;{const bn=$('#bn');bn.classList.remove('go');bn.textContent='';$('#fx').innerHTML=''}audio();AB=ABL(CH[pc]);G=init();G.cd.w=AB.map(a=>GATE[a.id]?0:(a.cd||CD));G.caps=0;G.checks=0;G.egy=[];G.useCount={};G.capTy={};G.qLost=G.rLost=0;G.usedAbilities={};G.log=[];G.rk=0;G.pbl=G.bk=G.bone=0;G.used=0;G.more=0;trk=1;step=0;
+ if(CH[pc].n==='Pucci'){
+ G.pucciGame=1;AB.forEach((a,i)=>{if(['pull360','california','devoto','knives','universalreset'].includes(a.id))G.cd.w[i]=CD});G.pucciStartBishops=cnt('B','w');G.capturedTypes={P:0,B:0,R:0,N:0,Q:0,K:0};
+ if(!PS.greenBaby&&!PS.d2&&Math.random()<.30){G.babyEvent=1;G.b[27]={t:'BB',c:'n'};banner('Uma presença inevitável acontece');say('Evento especial: Bebê Verde! Capture o Bebê com Bispo ou Dama.');}
+ }
+ turn='w';sel=mode=last=null;over=0;busy=0;$('#menu').hidden=true;$('#game').hidden=false;$('#end').hidden=true;
+ $('#opp').textContent='Bot · '+DF[diff];say('Use uma habilidade (opcional) e depois jogue.');render();setH(0,0)}
+function menu(){SES++;{const bn=$('#bn');bn.classList.remove('go');bn.textContent=''}save();$('#game').hidden=true;$('#menu').hidden=false;trk=0;step=0;cards()}
+
+/* ---------- menu ---------- */
+const ml=a=>a.map(([t,v,m])=>`<div class="ms${v>=m?' ok':''}">${v>=m?'✅':'⬜'} ${t}${m>1?` (${Math.min(v,m)}/${m})`:''}</div>`).join('');
+const alm=()=>[['Vença 3 partidas',PS.wins||0,3],['Sobreviva a pelo menos 20 turnos em uma partida',PS.sv20||0,1],['Capture 5 peças adversárias em uma partida',PS.cap5||0,1],['Capture 10 peças no total',PS.capT||0,10],['Vença uma partida sem perder a Dama',PS.wq||0,1],['Faça um xeque-mate',PS.mates||0,1],['Faça 3 xeques em uma única partida',PS.chk3||0,1],['Vença uma partida capturando com Dama, Bispo, Cavalo e Torre',PS.cap4t||0,1]];
+const rhm=()=>[['Vença 3 partidas',PS.wins||0,3],['Faça 5 xeques',PS.chkT||0,5],['Capture 10 peças usando cavalos',PS.knCap||0,10],['Vença uma partida sem perder a Torre',PS.wr||0,1],['Faça um xeque-mate sem usar a Dama (a jogada do xeque-mate não pode ser da Dama)',PS.mateNoQ||0,1],['Vença 3 partidas consecutivas no Intermediário',PS.intBest||0,3],['Vença 1 partida no Bobby',PS.bobbyWin||0,1],['Vença 3 partidas no Intermediário sem usar habilidades',PS.intNoAb||0,3]];
+function mis(c){if(c.m){const un=PS[c.n==='Alucard'?'alu':'rhu'];return (un?'<div class="ms ok">🔓 Personagem liberado!</div>':'<div class="ms">🔒 Conclua tudo para liberar (ou use o código).</div>')+ml(c.n==='Alucard'?alm():rhm())}
+ const h=`<div class="ms"><b>Forma atual: ${form()}</b></div>`;
+ if(PS.d2)return h+'<div class="ms ok">🏆 Made in Heaven liberado. Reset Universal continua bloqueado até vencer uma partida com Pucci na dificuldade Bobby.</div><div class="ms">Missão Reset: vença uma partida com Pucci na dificuldade Bobby para liberar Reset Universal.</div>';
+ if(PS.d1)return h+'<div class="ms"><b>Missões · Made in Heaven</b></div>'+ml([['Derrote 2 peões',PS.mihp||0,2],['Derrote 3 bispos',PS.mihb||0,3],['Derrote 5 torres',PS.mihr||0,5],['Derrote 7 damas',PS.mihq||0,7],['Derrote 11 reis',PS.mihk||0,11],['Use 360° 5 vezes em uma partida',PS.mih360||0,5],['Ganhe 3 partidas sem perder bispos',PS.mihwin||0,3],['Derrote 13 peças usando bispo',PS.mihbishop||0,13],['Use Disco na Dama 7 vezes em uma partida',PS.mihdisk||0,7],['Missões finais: derrotas com composições exigidas e em menos de 47 turnos',PS.mihfinal||0,6],['Conclua tudo e vença com Pucci sem habilidades',PS.mihlast||0,1]]);
+ return h+'<div class="ms"><b>Missões · C-MOON</b></div>'+ml([['Obtenha o Osso do Dio ao capturar uma Torre com Pucci (10%)',PS.bone||0,1],['Derrote 36 peças inimigas',PS.cmoonKills||0,36],['Mate 2 bispos',PS.cmoonB||0,2],['Mate 2 torres',PS.cmoonR||0,2],['Mate 2 cavalos',PS.cmoonN||0,2],['Encontre o Bebê Verde (30% ao iniciar partida; capture com Bispo ou Dama e vença)',PS.greenBaby||0,1]]);
+}
+function cardH(c,i,ex){return `<div class="card${i==pc?' on':''}${lk(c)?' lock':''}" data-i="${i}" style="--g:${c.ab[0].c}"><span class="ic">${c.i}</span><span><b>${c.n}</b>${lk(c)?'<em>🔒 Personagem de missão: conclua as missões (aba Missões) ou digite o código.</em>':''}${ABL(c).map(a=>`<em>◆ ${a.by=='Q'?'[Dama] ':''}${a.n}: ${a.d}</em>`).join('')}${ex||''}</span></div>`}
+function cardM(c,i,ex){return `<div class="card${i==pc?' on':''}${lk(c)?' lock':''}" data-i="${i}" style="--g:${c.ab[0].c}"><span class="ic">${c.i}</span><span><b>${c.n}</b>${ex||''}</span></div>`}
+function cards(){
+ $('#df').innerHTML='<div class="sub" style="width:100%">Dificuldade do bot</div>'+DF.map((d,i)=>`<button class="gb sm${i==diff?' on':''}" data-d="${i}">${d}</button>`).join('');
+ $('#cards').innerHTML=tab==0?SER.map(s=>{const l=CH.map((c,i)=>[c,i]).filter(([c])=>c.s==s);return l.length?`<h3 class="cat">${s}</h3>`+l.map(([c,i])=>cardH(c,i,c.u1?`<div class="ms"><b>Forma atual: ${form()}</b> (missões na aba Missões)</div>`:'')).join(''):''}).join('')
+  :tab==1?'<h3 class="cat">Missões</h3>'+CH.map((c,i)=>(c.u1||c.m)?cardM(c,i,mis(c)):'').join(''):`<h3 class="cat">Códigos e progresso</h3><div class="ms" style="max-width:460px;width:100%">Digite um código para liberar uma forma do Pucci ou um personagem de missão.<input id="unlockcode" autocomplete="off" placeholder="C-MOON, MIH, ALUCARD ou REINHARD" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;background:#1a0b30;color:white;border:2px solid #ffb300;border-radius:8px"><button class="gb sm" id="redeem">Resgatar código</button><p id="coderesult"></p><b>Exportar progresso</b><textarea id="pcode" rows="3" readonly style="width:100%;box-sizing:border-box;margin:6px 0">${btoa(unescape(encodeURIComponent(JSON.stringify({PS,diff}))))}</textarea><button class="gb sm" id="copycode">Selecionar código</button><hr><b>Importar progresso</b><textarea id="importcode" rows="3" placeholder="Cole aqui o código exportado" style="width:100%;box-sizing:border-box;margin:6px 0"></textarea><button class="gb sm" id="pload">Importar código</button></div>`;
+ document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',+b.dataset.t==tab));}
+$('#cards').onclick=e=>{const b=e.target.closest('.card');if(b){const i=+b.dataset.i;if(lk(CH[i])){tab=1;cards();return}pc=i;cards()}};
+$('#df').onclick=e=>{const b=e.target.closest('button');if(b){diff=+b.dataset.d;save();cards()}};
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;cards()});
+document.addEventListener('click',e=>{
+ if(e.target.id==='redeem'){const code=($('#unlockcode').value||'').trim().toUpperCase(),out=$('#coderesult');
+ if(code==='C-MOON'){PS.d1=1;out.textContent='C-MOON liberado!';}
+ else if(code==='MIH'){PS.d1=1;PS.d2=1;out.textContent='Made in Heaven liberado!';}
+  else if(code==='ALUCARD'){PS.alu=1;out.textContent='Alucard liberado!';}
+  else if(code==='REINHARD'){PS.rhu=1;out.textContent='Reinhard liberado!';}
+ else{out.textContent='Código inválido.';return}save();cards();$('#coderesult').textContent=out.textContent;}
+ if(e.target.id==='copycode'){const t=$('#pcode');t.select();try{document.execCommand('copy')}catch(err){}}
+ if(e.target.id==='pload'){try{const z=JSON.parse(decodeURIComponent(escape(atob($('#importcode').value.trim()))));if(z.PS)Object.assign(PS,z.PS);else Object.assign(PS,z);if(Number.isInteger(z.diff))diff=Math.max(0,Math.min(5,z.diff));save();cards();}catch(err){{const o=$('#coderesult');if(o)o.textContent='Código inválido ou corrompido.'};}}
+});
+$('#go').onclick=$('#again').onclick=start;$('#mn').onclick=$('#mn2').onclick=menu;
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+cards();tg();
+</script>
+</body>
+</html>
